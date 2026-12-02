@@ -1,6 +1,6 @@
-// Renders the favicon PNGs and the 1200×630 share image from the running preview
-// server (`pnpm build && pnpm preview`), so they use the site's own fonts and abstract forms.
-import fs from "node:fs";
+// Renders the 1200×630 share image from the running preview server
+// (`pnpm build && pnpm preview`), so it uses the site's own fonts and abstract forms.
+// The favicon is drawn separately, by scripts/make-favicon.py.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -8,25 +8,8 @@ import { chromium } from "playwright";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = (name) => path.join(root, "public/open-graph", name);
 const origin = process.env.ORIGIN ?? "http://127.0.0.1:5181";
-const favicon = fs.readFileSync(path.join(root, "public/favicon.svg"), "utf8");
 
 const browser = await chromium.launch();
-
-for (const [name, size, pad] of [
-  ["icon.png", 96, 0],
-  ["icon-192.png", 192, 0.12],
-  ["icon-512.png", 512, 0.12],
-  ["apple-icon.png", 180, 0.14],
-]) {
-  const page = await browser.newPage({ viewport: { width: size, height: size } });
-  const bg = pad ? "#f6f8fc" : "transparent";
-  await page.setContent(
-    `<body style="margin:0;display:grid;place-items:center;width:${size}px;height:${size}px;background:${bg}">` +
-      `<div style="width:${size * (1 - pad * 2)}px;height:${size * (1 - pad * 2)}px">${favicon.replace("<svg ", '<svg width="100%" height="100%" ')}</div></body>`,
-  );
-  await page.screenshot({ path: out(name), omitBackground: !pad });
-  await page.close();
-}
 
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: "light" });
 await page.goto(`${origin}/`);
@@ -85,4 +68,4 @@ await page.evaluate(() => {
 await page.waitForTimeout(400);
 await page.screenshot({ path: out("og.png") });
 await browser.close();
-console.log("wrote favicon PNGs and og.png");
+console.log("wrote og.png");

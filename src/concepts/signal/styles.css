@@ -635,7 +635,7 @@ html:not(.dark) .c-signal .theme-moon {
   white-space: nowrap;
 }
 
-/* "cyber defense": terminal output in a scan-lined chip, with a block cursor. */
+/* The Zealot chip: terminal output in a scan-lined chip, with a block cursor. */
 .c-signal .cyber {
   position: relative;
   display: inline-flex;

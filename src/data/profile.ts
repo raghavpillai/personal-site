@@ -27,7 +27,7 @@ export const PERSON = {
 
 // In the order they are listed on the page: X first, since that is the easiest way to reach me.
 export const SOCIALS = [
-  { id: "twitter", label: "X", handle: "@rag_pil", href: "https://twitter.com/rag_pil" },
+  { id: "twitter", label: "X", handle: "@raghavp", href: "https://twitter.com/raghavp" },
   { id: "github", label: "GitHub", handle: "raghavpillai", href: "https://github.com/raghavpillai" },
   { id: "linkedin", label: "LinkedIn", handle: "raghav-pillai", href: "https://www.linkedin.com/in/raghav-pillai/" },
 ] as const;
@@ -55,7 +55,7 @@ export const JOBS: Job[] = [
     mark: "zealot",
     href: "https://zealotlabs.com",
     role: "Head of AI",
-    work: "Post-training, evals, inference, environments and data",
+    work: "Post-training, evals, inference, and data",
     start: "Jan 2026",
     end: "Present",
   },

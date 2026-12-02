@@ -74,7 +74,7 @@ export function Hero({ aside = "badge", photo = "dither" }: { aside?: "badge" | 
           <Line clock={clock}>
             {"These days I lead AI at "}
             <CyberText>Zealot</CyberText>
-            {", working on post-training, evals, inference, environments and data."}
+            {", working on post-training, evals, inference, and data."}
           </Line>
           <Line clock={clock}>
             {"I got my start researching autonomous vehicles at "}
@@ -116,7 +116,7 @@ export function Hero({ aside = "badge", photo = "dither" }: { aside?: "badge" | 
             <BrandLink href="https://www.ycombinator.com" mark="yc">
               Y Combinator
             </BrandLink>
-            {" in W24. We built sales automation for revenue teams, with AI that did the research before every call, and it was "}
+            {" in W24. We built sales automation for revenue teams. It listened in on every call and did the work around it, from the prep beforehand to the follow-up after. It was "}
             <mark className="mark">
               <MarkInk />
               acquired in January 2026

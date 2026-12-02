@@ -70,7 +70,7 @@ export function Badge({ photo = "dither" }: { photo?: FigureStyle }) {
               <Figure label={`Portrait of ${PERSON.name}`} style={photo} />
             </div>
             <p className="badge-name">{PERSON.name}</p>
-            <p className="badge-role">cyber defense · {PERSON.city}</p>
+            <p className="badge-role">{PERSON.city}</p>
             <div className="badge-foot">
               <Barcode />
               <ul className="badge-socials">
