@@ -724,26 +724,80 @@ html:not(.dark) .c-signal .theme-moon {
   inset: 0;
   pointer-events: none;
 }
+/* The forms hang in the space around the badge and are never quite still. Each one sways,
+   bobs, comes nearer and drifts away, turns and leans, every motion on a clock of its own
+   length (multiples of --drift), so the whole thing does not visibly repeat. All of it is
+   slow and small. Only transforms and opacity move; the blur sits on the innermost layer
+   so it is drawn once. Forms.tsx sets how far each form goes. */
 .c-signal .form {
+  --ebb: cubic-bezier(0.37, 0, 0.63, 1);
   position: absolute;
   aspect-ratio: 1;
-  filter: blur(var(--blur, 0));
-  animation: signal-drift var(--drift, 10s) ease-in-out infinite alternate;
+  animation:
+    signal-form-sway calc(var(--drift, 10s) * 1.6) var(--ebb) calc(var(--drift, 10s) * -0.7) infinite alternate,
+    signal-form-depth calc(var(--drift, 10s) * 1.9) var(--ebb) calc(var(--drift, 10s) * -1.3) infinite alternate;
+}
+.c-signal .form-body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation:
+    signal-form-bob calc(var(--drift, 10s) * 1.15) var(--ebb) calc(var(--drift, 10s) * -0.4) infinite alternate,
+    signal-form-turn calc(var(--drift, 10s) * 2.9) var(--ebb) calc(var(--drift, 10s) * -2.1) infinite alternate,
+    signal-form-tilt calc(var(--drift, 10s) * 2.3) var(--ebb) calc(var(--drift, 10s) * -1.7) infinite alternate;
 }
 .c-signal .form svg {
+  display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
+  filter: blur(var(--blur, 0));
 }
-.c-signal .form:nth-child(even) {
+.c-signal .form:nth-child(even),
+.c-signal .form:nth-child(even) .form-body {
   animation-direction: alternate-reverse;
 }
-@keyframes signal-drift {
+@keyframes signal-form-sway {
   from {
-    transform: translate3d(0, -10px, 0) rotate(-5deg);
+    translate: calc(var(--sway, 12px) * -1) 0;
   }
   to {
-    transform: translate3d(6px, 12px, 0) rotate(7deg);
+    translate: var(--sway, 12px) 0;
+  }
+}
+@keyframes signal-form-bob {
+  from {
+    translate: 0 calc(var(--bob, 12px) * -1);
+  }
+  to {
+    translate: 0 var(--bob, 12px);
+  }
+}
+/* Further away it is smaller and a little fainter; nearer, larger and full. */
+@keyframes signal-form-depth {
+  from {
+    scale: calc(1 - var(--near, 0.08));
+    opacity: 0.8;
+  }
+  to {
+    scale: calc(1 + var(--near, 0.08));
+    opacity: 1;
+  }
+}
+@keyframes signal-form-turn {
+  from {
+    rotate: calc(var(--turn, 6deg) * -1);
+  }
+  to {
+    rotate: var(--turn, 6deg);
+  }
+}
+@keyframes signal-form-tilt {
+  from {
+    transform: perspective(600px) rotateX(calc(var(--tilt, 0deg) * -0.6)) rotateY(calc(var(--tilt, 0deg) * -1));
+  }
+  to {
+    transform: perspective(600px) rotateX(calc(var(--tilt, 0deg) * 0.6)) rotateY(var(--tilt, 0deg));
   }
 }
 
@@ -2219,6 +2273,7 @@ html:is([data-intro="writing"], [data-intro="reveal"]) .c-signal .intro-controls
 
 @media (prefers-reduced-motion: reduce) {
   .c-signal .form,
+.c-signal .form-body,
 .c-signal .cyber-cursor {
     animation: none;
   }

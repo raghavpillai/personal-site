@@ -64,7 +64,7 @@ export const JOBS: Job[] = [
     mark: "speck",
     href: "https://speck.sh",
     role: "Co-founder & CEO",
-    work: "Sales automation for revenue teams, from YC W24 to an acquisition",
+    work: "Pre- and post-call automation for revenue teams",
     start: "Late 2023",
     end: "Jan 2026",
   },
