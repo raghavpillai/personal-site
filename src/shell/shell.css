@@ -1,0 +1,131 @@
+/* Shared by every concept: the self-hosted fonts, a minimal page reset, and the concept
+   switcher. Concepts style only what is inside their own .c-<slug> root. */
+
+@font-face {
+  font-family: "Inter";
+  src: url(/fonts/inter-latin.woff2) format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url(/fonts/geist-mono-latin.woff2) format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url(/fonts/instrument-serif-latin.woff2) format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url(/fonts/instrument-serif-italic-latin.woff2) format("woff2");
+  font-display: swap;
+  font-style: italic;
+  font-weight: 400;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+  background: var(--shell-bg, #0b0d12);
+}
+body {
+  margin: 0;
+}
+
+/* Each concept fades in when you switch to it. Opacity only: a transform here would
+   re-anchor any position: fixed element inside the concept. */
+.shell-stage {
+  animation: shell-in 0.35s ease-out;
+}
+@keyframes shell-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The switcher: a neutral pill that reads over any variation, light or dark. */
+.shell-switcher {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(18 20 26 / 0.86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 10px 30px -10px rgb(0 0 0 / 0.55);
+  color: #f2f4f8;
+  font: 500 13px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  transform: translateX(-50%);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.shell-switcher button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.shell-switcher button:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.shell-switcher button:active {
+  background: rgb(255 255 255 / 0.2);
+}
+.shell-switcher button:focus-visible {
+  outline: 2px solid #8fb2ff;
+  outline-offset: 1px;
+}
+.shell-switcher svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.shell-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  min-width: 132px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+.shell-count {
+  color: rgb(242 244 248 / 0.55);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.shell-name {
+  animation: shell-name 0.3s ease-out;
+}
+@keyframes shell-name {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--shell-dir, 1) * 8px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-stage,
+  .shell-name {
+    animation: none;
+  }
+}

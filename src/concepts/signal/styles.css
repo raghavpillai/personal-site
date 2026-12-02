@@ -1,0 +1,2626 @@
+/* "Signal": the homepage. Every selector is scoped under .c-signal.
+   Inter for text, Geist Mono for labels, Instrument Serif for section titles. The name
+   is a drawn signature, not a font (NameScript.tsx). The gallery's variations are all this one stylesheet: the root carries
+   data-palette / data-hero / data-field / data-titles / data-sections / data-cards (see
+   variants.ts), and the "Variations" block at the end restyles from those. */
+
+
+/* ───────────────────────── Tokens ───────────────────────── */
+
+.c-signal {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --ink: var(--slate-12);
+  --text: var(--slate-11);
+  --muted: var(--slate-10);
+  --faint: var(--slate-9);
+  --line: var(--slate-a4);
+  --line-strong: var(--slate-a6);
+  --hover: var(--slate-a3);
+
+  /* Three hues: the accent, and two more for the background glow and the floating forms. */
+  --accent: var(--indigo-9);
+  --accent-text: var(--indigo-11);
+  --accent-soft: var(--indigo-a3);
+  --accent-wash: var(--indigo-5);
+  --accent-select: var(--indigo-a5);
+  --second: var(--violet-9);
+  --second-wash: var(--violet-5);
+  --third: var(--cyan-9);
+  --signal: #0a8f4a;
+  --signal-glow: rgb(10 143 74 / 0.28);
+
+  /* The floating forms (Shape.tsx): a deep → mid → light gradient per hue. */
+  --form-a-deep: #1f2fd6;
+  --form-a-mid: #3d63ff;
+  --form-a-light: #8fb2ff;
+  --form-b-deep: #4b23c8;
+  --form-b-mid: #7b52ff;
+  --form-b-light: #c7b8ff;
+  --form-c-deep: #0a7fb8;
+  --form-c-mid: #1fb6e8;
+  --form-c-light: #a6ecff;
+
+  --field-dot: rgb(40 48 72 / 0.2);
+  --field-hot: #3d63ff;
+  --aurora: 1;
+  --shadow: 220 45% 22%;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --container: 1040px;
+}
+.dark .c-signal {
+  --bg: #0b0d12;
+  --surface: #141821;
+  --line: var(--slate-a4);
+  --line-strong: var(--slate-a7);
+  --signal: #4ff28f;
+  --signal-glow: rgb(79 242 143 / 0.35);
+  --field-dot: rgb(214 224 255 / 0.13);
+  --field-hot: #7fdcff;
+  --aurora: 0.75;
+  --shadow: 228 60% 3%;
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+
+.c-signal *,
+.c-signal *::before,
+.c-signal *::after {
+  box-sizing: border-box;
+}
+
+.c-signal {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.c-signal h1,
+.c-signal h2,
+.c-signal h3,
+.c-signal p,
+.c-signal ul,
+.c-signal ol,
+.c-signal dl,
+.c-signal dd {
+  margin: 0;
+}
+.c-signal ul,
+.c-signal ol {
+  padding: 0;
+  list-style: none;
+}
+.c-signal a {
+  color: inherit;
+  text-decoration: none;
+}
+.c-signal button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.c-signal img,
+.c-signal svg {
+  display: block;
+}
+.c-signal ::selection {
+  background: var(--accent-select);
+  color: var(--ink);
+}
+.c-signal :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.c-signal .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.c-signal .skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 500;
+  transform: translateY(-200%);
+}
+.c-signal .skip-link:focus-visible {
+  transform: none;
+}
+
+.c-signal .app {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+.c-signal .container {
+  width: min(100% - 48px, var(--container));
+  margin-inline: auto;
+}
+.c-signal main {
+  display: flex;
+  flex-direction: column;
+  gap: 136px;
+  padding-top: 148px;
+}
+
+/* ───────────────────────── Background ───────────────────────── */
+
+/* Soft colour behind the hero, fading out down the page. */
+.c-signal .aurora {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+  height: 1100px;
+  opacity: var(--aurora);
+  pointer-events: none;
+  background:
+    radial-gradient(52% 46% at 88% 6%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 72%),
+    radial-gradient(40% 40% at 104% 52%, color-mix(in srgb, var(--second) 18%, transparent), transparent 70%),
+    radial-gradient(42% 36% at -4% 18%, color-mix(in srgb, var(--third) 15%, transparent), transparent 70%);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+/* The dot grid (see SignalField.tsx), strongest at the top of the viewport. */
+.c-signal .signal-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(130% 100% at 50% 0%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(130% 100% at 50% 0%, #000 45%, transparent 100%);
+}
+
+/* ───────────────────────── Theme switch (in the footer) ───────────────────────── */
+
+.c-signal .theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: -6px -7px -6px 6px;
+  border-radius: 50%;
+  color: var(--muted);
+  vertical-align: middle;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.c-signal .theme-toggle:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.c-signal .theme-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+.dark .c-signal .theme-sun,
+html:not(.dark) .c-signal .theme-moon {
+  display: none;
+}
+
+/* ───────────────────────── Hero ───────────────────────── */
+
+.c-signal .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 88px;
+  align-items: start;
+}
+.c-signal .hello {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.32em;
+  margin-bottom: 30px;
+  color: var(--ink);
+  font-size: clamp(24px, 2.5vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.c-signal .hello-wave {
+  display: inline-block;
+  font-size: 1.08em;
+  line-height: 1;
+  transform-origin: 70% 80%;
+}
+/* The name is an SVG of the script (NameScript.tsx), sized in ems of this box. */
+.c-signal .hello-name {
+  --write-delay: 0.75s;
+  --write: 2.5s;
+  --dry: 0.45s;
+  --wet: color-mix(in srgb, var(--accent) 80%, currentColor);
+  display: inline-block;
+  font-size: 3em;
+  letter-spacing: 0;
+  line-height: 0.7;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* A zero-height box on the baseline; the drawing hangs off it. */
+.c-signal .hello-script {
+  position: relative;
+  display: inline-block;
+  height: 0;
+}
+.c-signal .hello-script svg {
+  position: absolute;
+  max-width: none;
+  overflow: visible;
+}
+.c-signal .hello-ink,
+.c-signal .hello-cell {
+  fill: currentColor;
+}
+/* The ink in the order it was written; only used while writing (see the intro rules). */
+.c-signal .hello-cells {
+  display: none;
+}
+
+.c-signal .prose {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 600px;
+  font-size: 17px;
+  font-weight: 450;
+  line-height: 1.75;
+  letter-spacing: -0.012em;
+}
+
+/* Inline pieces of the prose. */
+.c-signal .brand {
+  white-space: nowrap;
+}
+.c-signal .brand-mark {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: 0.36em;
+  overflow: hidden;
+  border-radius: 0.3em;
+  vertical-align: -0.24em;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.c-signal .brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.c-signal [data-brand="anduril"] img {
+  padding: 12%;
+  background: #111113;
+  object-fit: contain;
+}
+/* A tool's name never breaks across lines (gen-commit would, at its hyphen). */
+.c-signal .prose .link {
+  white-space: nowrap;
+}
+/* A name in the story that is not a link. */
+.c-signal .prose .ink {
+  color: var(--ink);
+  font-weight: 500;
+}
+.c-signal .brand-name,
+.c-signal .link {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3.5px;
+  transition: text-decoration-color 0.2s;
+}
+.c-signal .brand:hover .brand-name,
+.c-signal .link:hover {
+  text-decoration-color: var(--accent);
+}
+/* ── Companies in the story: each is a small chip dressed as that company, in the same
+   spirit as the Zealot chip. They share one shape and size; only the surface differs,
+   and nothing moves until the pointer is on it. ── */
+
+.c-signal .brand-fx {
+  display: none;
+}
+.c-signal .brand[data-brand] {
+  position: relative;
+  display: inline-block;
+  margin-inline: 0.06em;
+  /* One geometry for every chip. The line is 1.42em tall and the logo 1em, so the logo
+     has the same 0.21em of air above, below and to its left. */
+  padding: 0 0.5em 0 0.21em;
+  /* clip, not hidden: a hidden inline-block sits on its bottom edge instead of the
+     text's baseline. */
+  overflow: clip;
+  border-radius: 6px;
+  font-size: 0.9em;
+  line-height: 1.42;
+  vertical-align: baseline;
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s,
+    background-color 0.25s;
+}
+.c-signal .brand[data-brand]:hover {
+  transform: translateY(-1px);
+}
+.c-signal .brand[data-brand] .brand-mark {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.36em;
+  border-radius: 0.26em;
+  /* Centres the logo on the middle of the line. */
+  vertical-align: -0.162em;
+  transition: transform 0.3s var(--ease);
+}
+.c-signal .brand[data-brand]:hover .brand-mark {
+  transform: rotate(-6deg) scale(1.08);
+}
+.c-signal .brand[data-brand] .brand-name {
+  /* A box, so the name can be moved and clipped when the chip arrives. */
+  display: inline-block;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* UT Dallas: its orange and green, and (they are the Comets) a comet that crosses the
+   bottom edge on hover. */
+.c-signal .brand[data-brand="utd"] {
+  background: linear-gradient(90deg, rgb(232 117 0 / 0.16), rgb(21 122 78 / 0.14));
+  box-shadow: inset 0 0 0 1px rgb(232 117 0 / 0.32);
+}
+.c-signal .brand[data-brand="utd"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -34%;
+  width: 34%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #e87500 70%, #ffd08a);
+}
+.c-signal .brand[data-brand="utd"]:hover::after {
+  left: 100%;
+  transition: left 0.7s cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+
+/* Amazon: no chip, just the smile under the name, which widens on hover. With no
+   surface there is nothing to pad, so it takes exactly the room of its logo and name. */
+.c-signal .brand[data-brand="amazon"] {
+  margin-inline: 0;
+  padding-inline: 0;
+  overflow: visible;
+}
+/* The smile is a layer of its own under the name (the logo is 1.36em of the chip's width),
+   so it can be drawn from left to right when the chip arrives. */
+.c-signal .brand[data-brand="amazon"]::after {
+  --name: calc(100% - 1.36em);
+  content: "";
+  position: absolute;
+  right: calc(var(--name) * 0.06);
+  bottom: -0.1em;
+  left: calc(1.36em + var(--name) * 0.06);
+  height: 0.44em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 9' fill='none' stroke='%23ff9900' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 2.2C18 8.6 40 8.6 56 3.2'/%3E%3Cpath d='M50.5 1.8 57 2.8 53.8 7.6'/%3E%3C/svg%3E")
+    no-repeat center bottom / contain;
+  transition:
+    left 0.3s var(--ease),
+    right 0.3s var(--ease),
+    height 0.3s var(--ease);
+}
+.c-signal .brand[data-brand="amazon"]:hover::after {
+  right: 0;
+  left: 1.36em;
+  height: 0.5em;
+}
+
+/* Anduril: stark. A black plate, the name in spaced capitals, and a glint that sweeps
+   across on hover. */
+.c-signal .brand[data-brand="anduril"] {
+  border-radius: 3px;
+  background: var(--ink);
+}
+.c-signal .brand[data-brand="anduril"] .brand-name {
+  position: relative;
+  /* Smaller capitals sit low in the line; lift them back to its middle. */
+  top: -0.09em;
+  /* Take back most of the spacing that follows the last letter. */
+  margin-right: -0.08em;
+  color: var(--bg);
+  font-size: 0.8em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.c-signal .brand[data-brand="anduril"] .brand-mark {
+  border-radius: 2px;
+  box-shadow: none;
+}
+.c-signal .brand[data-brand="anduril"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 34%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--bg) 34%, transparent), transparent);
+}
+.c-signal .brand[data-brand="anduril"]:hover::after {
+  left: 110%;
+  transition: left 0.6s ease-out;
+}
+
+/* Speck: its navy, scattered with specks that drift on hover. */
+.c-signal .brand[data-brand="speck"] {
+  --plate:
+    radial-gradient(rgb(255 255 255 / 0.5) 0.6px, transparent 1.1px) 0 0 / 9px 7px,
+    radial-gradient(rgb(255 255 255 / 0.28) 0.5px, transparent 1px) 4px 3px / 11px 9px,
+    linear-gradient(120deg, #0a1c4e, #1d43b4);
+  /* The loose specks that gather when the chip arrives. */
+  --speck: #2a4fc4;
+  background: var(--plate);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  transition:
+    transform 0.25s var(--ease),
+    background-position 0.9s ease-out;
+}
+.c-signal .brand[data-brand="speck"]:hover {
+  background-position:
+    9px -7px,
+    -7px 12px,
+    0 0;
+}
+.c-signal .brand[data-brand="speck"] .brand-name {
+  color: #fff;
+}
+.dark .c-signal .brand[data-brand="speck"] {
+  --speck: #b7c6ff;
+}
+.c-signal .brand[data-brand="speck"] .brand-mark {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+
+/* Y Combinator: the orange bar and black type of its Hacker News header. */
+.c-signal .brand[data-brand="yc"] {
+  border-radius: 3px;
+  background: #ff6600;
+}
+.c-signal .brand[data-brand="yc"]:hover {
+  background: #ff7a1f;
+}
+.c-signal .brand[data-brand="yc"] .brand-name {
+  color: #000;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.c-signal .brand[data-brand="yc"] .brand-mark {
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px #fff;
+}
+.c-signal .peek {
+  display: inline;
+  border-bottom: 1px dashed var(--slate-a8);
+  color: var(--ink);
+  cursor: help;
+  transition: border-color 0.2s;
+}
+.c-signal .peek:hover,
+.c-signal .peek[data-popup-open] {
+  border-bottom-color: var(--accent);
+}
+/* A phrase gone over with a highlighter (MarkInk.tsx): two see-through passes of a marker
+   behind the words. The phrase stays on one line, as a single swipe would. */
+.c-signal .mark {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  background: none;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.c-signal .mark-ink {
+  --mark-a: var(--third);
+  --mark-b: var(--accent);
+  position: absolute;
+  z-index: -1;
+  top: 0.24em;
+  left: -0.28em;
+  width: calc(100% + 0.5em);
+  height: 1.36em;
+  overflow: visible;
+  pointer-events: none;
+}
+/* Each path is one unit long (pathLength), so an offset of the same hides it. */
+.c-signal .mark-pass {
+  fill: none;
+  stroke-dasharray: 1.02;
+  stroke-dashoffset: 0;
+  stroke-opacity: 0.24;
+}
+.dark .c-signal .mark-pass {
+  stroke-opacity: 0.3;
+}
+/* A social profile named in the story: the same tile as a company's logo, holding an icon. */
+.c-signal .social-mark {
+  background: var(--surface);
+  color: var(--ink);
+}
+.c-signal .social-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 20%;
+}
+
+/* The screenshot card a .peek opens. */
+.c-signal .peek-positioner {
+  z-index: 60;
+}
+.c-signal .peek-card {
+  display: block;
+  width: 300px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 24px 48px -20px hsl(var(--shadow) / 0.5),
+    0 8px 16px -10px hsl(var(--shadow) / 0.3);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 0.18s ease-out,
+    transform 0.22s var(--ease);
+}
+.c-signal .peek-card[data-starting-style],
+.c-signal .peek-card[data-ending-style] {
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+}
+.c-signal .peek-frame {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--slate-3);
+}
+.c-signal .peek-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.c-signal .peek-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 8px 5px;
+}
+.c-signal .peek-title {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.c-signal .peek-event {
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+/* "cyber defense": terminal output in a scan-lined chip, with a block cursor. */
+.c-signal .cyber {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18em;
+  margin-inline: 0.08em;
+  padding: 0.04em 0.42em 0.06em;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.045) 0 1px, transparent 1px 3px),
+    color-mix(in srgb, var(--signal) 9%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--signal) 28%, transparent),
+    0 0 14px -4px var(--signal-glow);
+  color: var(--signal);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  vertical-align: 0.03em;
+  cursor: default;
+}
+.dark .c-signal .cyber {
+  background:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 3px),
+    color-mix(in srgb, var(--signal) 8%, #000);
+  text-shadow: 0 0 8px var(--signal-glow);
+}
+/* Corner ticks, like a targeting reticle. */
+.c-signal .cyber::before,
+.c-signal .cyber::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border: 0 solid var(--signal);
+  opacity: 0.75;
+}
+.c-signal .cyber::before {
+  top: -2px;
+  left: -2px;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+  border-top-left-radius: 2px;
+}
+.c-signal .cyber::after {
+  right: -2px;
+  bottom: -2px;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+  border-bottom-right-radius: 2px;
+}
+.c-signal .cyber[data-decrypting] .cyber-text {
+  text-shadow:
+    -1px 0 rgb(255 0 80 / 0.45),
+    1px 0 rgb(0 200 255 / 0.45);
+}
+.c-signal .cyber-cursor {
+  width: 0.55em;
+  height: 1.05em;
+  background: var(--signal);
+  opacity: 0.85;
+  animation: signal-blink 1.05s steps(1, end) infinite;
+}
+@keyframes signal-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ───────────────────────── Badge ───────────────────────── */
+
+.c-signal .hero-aside {
+  justify-self: end;
+  width: 300px;
+}
+/* Nothing on the badge, its lanyard or the forms around it can be selected as text. */
+.c-signal .badge-stage {
+  position: relative;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.c-signal .forms {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.c-signal .form {
+  position: absolute;
+  aspect-ratio: 1;
+  filter: blur(var(--blur, 0));
+  animation: signal-drift var(--drift, 10s) ease-in-out infinite alternate;
+}
+.c-signal .form svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.c-signal .form:nth-child(even) {
+  animation-direction: alternate-reverse;
+}
+@keyframes signal-drift {
+  from {
+    transform: translate3d(0, -10px, 0) rotate(-5deg);
+  }
+  to {
+    transform: translate3d(6px, 12px, 0) rotate(7deg);
+  }
+}
+
+.c-signal .badge-hang {
+  position: relative;
+  padding-top: 30px;
+}
+/* The badge hangs still as laid out. swing.ts then moves it (data-swing): it sets the
+   transform every frame, so the card's tilt needs no transition of its own. A sideways
+   drag on a touch screen moves the badge; an up-and-down one still scrolls the page. */
+.c-signal .badge {
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+.c-signal .badge[data-swing] {
+  cursor: grab;
+  touch-action: pan-y;
+  will-change: transform;
+}
+.c-signal .badge[data-dragging],
+.c-signal .badge[data-dragging] a {
+  cursor: grabbing;
+}
+.c-signal .badge[data-swing] .badge-card {
+  transition: none;
+}
+.c-signal .lanyard {
+  position: absolute;
+  top: -270px;
+  left: 50%;
+  width: 150px;
+  height: 296px;
+  margin-left: -75px;
+  color: color-mix(in srgb, var(--accent) 55%, var(--slate-8));
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 45%);
+  mask-image: linear-gradient(transparent, #000 45%);
+}
+.c-signal .lanyard[data-live] {
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.c-signal .badge-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 467px;
+  padding: 18px 18px 16px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
+  box-shadow:
+    0 0 0 1px var(--line),
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 40px 70px -36px hsl(var(--shadow) / 0.6),
+    0 14px 28px -18px hsl(var(--shadow) / 0.35);
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.25s ease-out;
+}
+.dark .c-signal .badge-card {
+  box-shadow:
+    0 0 0 1px var(--slate-a5),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 40px 80px -30px rgb(0 0 0 / 0.8),
+    0 0 60px -20px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.c-signal .badge-clip {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 20px;
+  height: 26px;
+  margin-left: -10px;
+  border-radius: 6px;
+  background: linear-gradient(var(--slate-5), var(--slate-8));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 2px 4px hsl(var(--shadow) / 0.3);
+}
+.c-signal .badge-slot {
+  display: block;
+  width: 46px;
+  height: 9px;
+  margin: 2px auto 16px;
+  border-radius: 99px;
+  background: var(--bg);
+  box-shadow:
+    inset 0 1px 2px hsl(var(--shadow) / 0.35),
+    0 0 0 1px var(--line);
+}
+.c-signal .badge-head {
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+}
+/* The photo is a cut-out with no backdrop: it fills whatever height the card has left
+   and stands on the dashed rule above the name. */
+.c-signal .badge-photo {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: 22px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+/* The figure: a faint fill of the silhouette, and over it the marks. CSS paints the marks
+   from a mask image as a still; once Figure.tsx's canvas is drawing them, the still goes. */
+.c-signal .badge-figure {
+  position: relative;
+  display: block;
+  width: var(--figure-w);
+  height: var(--figure-h);
+  color: var(--ink);
+}
+.c-signal .badge-figure::before,
+.c-signal .badge-figure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: var(--figure-shape) center / 100% 100% no-repeat;
+  mask: var(--figure-shape) center / 100% 100% no-repeat;
+}
+.c-signal .badge-figure::before {
+  opacity: 0.06;
+}
+.dark .c-signal .badge-figure::before {
+  opacity: 0.1;
+}
+.c-signal .badge-figure::after {
+  -webkit-mask-image: var(--figure-light);
+  mask-image: var(--figure-light);
+}
+.dark .c-signal .badge-figure::after {
+  -webkit-mask-image: var(--figure-dark);
+  mask-image: var(--figure-dark);
+}
+.c-signal .badge-figure[data-live]::after {
+  visibility: hidden;
+}
+/* The canvas is wider and taller than the figure so pushed marks have somewhere to go;
+   it stops at the rule, so nothing spills onto the name. */
+.c-signal .badge-figure canvas {
+  position: absolute;
+  top: calc(var(--figure-pad) * -1);
+  left: calc(var(--figure-pad) * -1);
+  width: calc(var(--figure-w) + var(--figure-pad) * 2);
+  height: calc(var(--figure-h) + var(--figure-pad));
+  visibility: hidden;
+  pointer-events: none;
+}
+.c-signal .badge-figure[data-live] canvas {
+  visibility: visible;
+}
+.c-signal .badge-name {
+  margin-top: 20px;
+  color: var(--ink);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-align: center;
+}
+.c-signal .badge-role {
+  margin-top: 5px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+.c-signal .badge-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 28px;
+}
+.c-signal .badge-barcode {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  fill: var(--ink);
+  opacity: 0.78;
+}
+.c-signal .badge-socials {
+  display: flex;
+  gap: 2px;
+  margin-right: -6px;
+}
+.c-signal .badge-socials a {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.c-signal .badge-socials a:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.c-signal .badge-socials svg {
+  width: 15px;
+  height: 15px;
+}
+/* A highlight that follows the pointer across the badge, plus a faint holo band. */
+.c-signal .badge-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(260px circle at var(--sheen-x, 50%) var(--sheen-y, 0%), rgb(255 255 255 / 0.3), transparent 62%),
+    linear-gradient(
+      115deg,
+      transparent 32%,
+      color-mix(in srgb, var(--third) 16%, transparent) 45%,
+      color-mix(in srgb, var(--second) 16%, transparent) 55%,
+      transparent 68%
+    );
+  background-size:
+    auto,
+    220% 220%;
+  background-position:
+    0 0,
+    var(--sheen-x, 50%) var(--sheen-y, 50%);
+  transition: opacity 0.35s;
+}
+.dark .c-signal .badge-sheen {
+  background:
+    radial-gradient(260px circle at var(--sheen-x, 50%) var(--sheen-y, 0%), rgb(160 190 255 / 0.14), transparent 62%),
+    linear-gradient(
+      115deg,
+      transparent 32%,
+      color-mix(in srgb, var(--third) 12%, transparent) 45%,
+      color-mix(in srgb, var(--second) 14%, transparent) 55%,
+      transparent 68%
+    );
+  background-size:
+    auto,
+    220% 220%;
+  background-position:
+    0 0,
+    var(--sheen-x, 50%) var(--sheen-y, 50%);
+}
+.c-signal .badge[data-active] .badge-sheen {
+  opacity: 1;
+}
+
+/* ───────────────────────── Sections ───────────────────────── */
+
+.c-signal .section {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 64px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 96px;
+}
+.c-signal .section-head {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+}
+.c-signal .section-title {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 42px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+/* Items ease in (blur → sharp) the first time their section scrolls into view. */
+html.js .c-signal .reveal {
+  transition:
+    opacity 0.7s var(--ease),
+    filter 0.7s var(--ease),
+    transform 0.7s var(--ease);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+html.js .c-signal .section:not([data-revealed]) .reveal {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(10px);
+}
+
+.c-signal .arrow {
+  flex: none;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  color: var(--accent-text);
+  opacity: 0;
+  transform: translate(-3px, 3px);
+  transition:
+    opacity 0.2s,
+    transform 0.25s var(--ease);
+}
+.c-signal :is(.job-link, .hack-link, .repo-link):is(:hover, :focus-visible) .arrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Work: logo tiles strung on a dashed thread. ── */
+
+.c-signal .jobs {
+  position: relative;
+  margin: -10px -12px 0;
+}
+.c-signal .jobs::before {
+  content: "";
+  position: absolute;
+  top: 34px;
+  bottom: 34px;
+  left: 27px;
+  border-left: 1.5px dashed var(--line-strong);
+}
+.c-signal .job-link {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+  padding: 14px 12px;
+  border-radius: 14px;
+  transition: background-color 0.2s;
+}
+.c-signal .job-link:hover {
+  background: var(--hover);
+}
+/* A job with nowhere to link to: the same row, but it does not answer the pointer. */
+.c-signal .job-plain:hover {
+  background: none;
+}
+.c-signal .job-link.job-plain:hover .brand-mark {
+  transform: none;
+}
+/* A company with no logo file gets its initial on an ink tile. */
+.c-signal .job-mark .brand-mark.brand-letter {
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+.c-signal .job-mark {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+.c-signal .job-mark .brand-mark {
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border-radius: 9px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 0 0 5px var(--bg);
+  transition: transform 0.3s var(--ease);
+}
+.c-signal .job-link:hover .brand-mark {
+  transform: rotate(-6deg) scale(1.06);
+}
+.c-signal .job-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.c-signal .job-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 9px;
+  line-height: 24px;
+}
+.c-signal .job-company {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.c-signal .job-role {
+  color: var(--text);
+  font-size: 15px;
+}
+.c-signal .job-detail {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 21px;
+}
+/* The team reads a shade stronger than what was done there. */
+.c-signal .job-team {
+  color: var(--text);
+}
+.c-signal .dot {
+  margin-inline: 6px;
+  color: var(--faint);
+}
+.c-signal .job-dates {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.c-signal .job-dates-short {
+  display: none;
+}
+
+/* ── Hackathons: a tight grid of small framed screenshots, three across, each with its
+   event as a die-cut sticker. ── */
+
+.c-signal .hacks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px 16px;
+  padding-top: 10px;
+}
+.c-signal .hack-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.c-signal .hack-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 11px;
+  background: var(--slate-3);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 10px 22px -16px hsl(var(--shadow) / 0.55);
+  transition:
+    transform 0.4s var(--ease),
+    box-shadow 0.4s;
+}
+.c-signal .hack-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  pointer-events: none;
+}
+.c-signal .hack-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.7s var(--ease);
+}
+.c-signal a.hack-link:hover .hack-frame {
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    0 24px 40px -20px hsl(var(--shadow) / 0.65);
+}
+.c-signal a.hack-link:hover .hack-image {
+  transform: scale(1.035);
+}
+.c-signal .hack-type {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 90% at 15% 0%, var(--accent-wash), transparent 60%),
+    radial-gradient(100% 90% at 100% 100%, var(--second-wash), transparent 62%), var(--slate-3);
+}
+.c-signal .hack-type-name {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+.c-signal .sticker {
+  --sticker-bg: var(--slate-9);
+  --sticker-fg: #fff;
+  position: absolute;
+  top: -9px;
+  left: -6px;
+  z-index: 2;
+  padding: 4px 7px 5px;
+  border-radius: 7px;
+  background: var(--sticker-bg);
+  color: var(--sticker-fg);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 4px 10px -3px rgb(0 0 0 / 0.35);
+  transform: rotate(var(--tilt, -3deg));
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.c-signal .hack-link:hover .sticker {
+  transform: rotate(calc(var(--tilt, -3deg) * -0.6)) scale(1.07);
+}
+.c-signal .sticker[data-hue="violet"] { --sticker-bg: var(--violet-9); }
+.c-signal .sticker[data-hue="crimson"] { --sticker-bg: var(--crimson-9); }
+.c-signal .sticker[data-hue="sky"] { --sticker-bg: var(--sky-9); --sticker-fg: #072a3d; }
+.c-signal .sticker[data-hue="amber"] { --sticker-bg: var(--amber-9); --sticker-fg: #3d2800; }
+.c-signal .sticker[data-hue="grass"] { --sticker-bg: var(--grass-9); }
+.c-signal .sticker[data-hue="orange"] { --sticker-bg: var(--orange-9); }
+.c-signal .sticker[data-hue="pink"] { --sticker-bg: var(--pink-9); }
+.c-signal .sticker[data-hue="teal"] { --sticker-bg: var(--teal-9); }
+.c-signal .sticker[data-hue="indigo"] { --sticker-bg: #111113; }
+.c-signal .hack-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-inline: 2px;
+}
+.c-signal .hack-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 20px;
+}
+.c-signal .hack-name {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+/* Two lines at most, so every card in a row is the same height. */
+.c-signal .hack-description {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ── Open source: a ledger of repos. ── */
+
+.c-signal .repos {
+  margin-top: -14px;
+}
+.c-signal .repo + .repo {
+  border-top: 1px solid var(--line);
+}
+.c-signal .repo-link {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 14px;
+  gap: 20px;
+  align-items: baseline;
+  padding: 16px 0;
+  transition: padding 0.3s var(--ease);
+}
+.c-signal .repo-link:hover {
+  padding-left: 8px;
+}
+.c-signal .repo-name {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+}
+.c-signal .repo-prompt {
+  color: var(--accent-text);
+  opacity: 0.75;
+}
+.c-signal .repo-description {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 22px;
+}
+
+/* ───────────────────────── Footer ───────────────────────── */
+
+.c-signal .footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 136px;
+  padding: 36px 0 56px;
+  border-top: 1px solid var(--line);
+}
+.c-signal .footer-name {
+  color: var(--ink);
+  font-size: 68px;
+  line-height: 0;
+}
+.c-signal .signature {
+  display: block;
+  /* Its box has air around the ink; pull it back so the R lines up with the page edge. */
+  margin: -0.12em 0 -0.1em -0.04em;
+  fill: currentColor;
+}
+.c-signal .footer-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font-size: 14px;
+}
+.c-signal .footer-links {
+  display: flex;
+  gap: 18px;
+}
+.c-signal .footer-time {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───────────────────────── Intro ─────────────────────────
+   Staged from <html data-intro> (see intro.ts). */
+
+html:is([data-intro="running"], [data-intro="writing"]) .c-signal .hello-wave {
+  opacity: 0;
+}
+html:is([data-intro="running"], [data-intro="writing"]) .c-signal .hello-text {
+  opacity: 0;
+  filter: blur(4px);
+}
+/* While the name is being written (in the intro, or again after a click on it), the
+   outline is put away and the ink appears cell by cell, each at its own moment (--at, a
+   share of --write). A cell arrives wet, in the accent colour, and dries to the ink's
+   own colour, so the eye can follow the pen. The cells stay through "reveal" so the last
+   of them can finish drying. */
+html:is([data-intro="running"], [data-intro="writing"], [data-intro="reveal"]) .c-signal .hello-ink,
+.c-signal .hello-name[data-rewrite] .hello-ink {
+  visibility: hidden;
+}
+html:is([data-intro="running"], [data-intro="writing"], [data-intro="reveal"]) .c-signal .hello-cells,
+.c-signal .hello-name[data-rewrite] .hello-cells {
+  display: inline;
+}
+html[data-intro="running"] .c-signal .hello-cell {
+  opacity: 0;
+}
+html:is([data-intro="writing"], [data-intro="reveal"]) .c-signal .hello-cell,
+.c-signal .hello-name[data-rewrite] .hello-cell {
+  animation: signal-hello-ink var(--dry) linear calc(var(--write-delay) + var(--write) * var(--at)) both;
+}
+.c-signal .hello-name[data-rewrite] {
+  --write-delay: 0s;
+}
+html[data-intro="writing"] .c-signal .hello-wave {
+  animation:
+    signal-hello-appear 0.3s ease-out forwards,
+    signal-hello-wave 1.6s ease-in-out 0.1s;
+}
+html[data-intro="writing"] .c-signal .hello-text {
+  animation: signal-hello-text 0.5s ease-out 0.3s forwards;
+}
+@media (hover: hover) {
+  html[data-intro="done"] .c-signal .hello:hover .hello-wave {
+    animation: signal-hello-wave 1.4s ease-in-out;
+  }
+}
+@keyframes signal-hello-appear {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes signal-hello-text {
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes signal-hello-ink {
+  from {
+    opacity: 0;
+    fill: var(--wet);
+  }
+  3% {
+    opacity: 1;
+    fill: var(--wet);
+  }
+  to {
+    opacity: 1;
+    fill: currentColor;
+  }
+}
+@keyframes signal-hello-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  12% {
+    transform: rotate(16deg);
+  }
+  26% {
+    transform: rotate(-8deg);
+  }
+  40% {
+    transform: rotate(16deg);
+  }
+  54% {
+    transform: rotate(-4deg);
+  }
+  68% {
+    transform: rotate(12deg);
+  }
+  82% {
+    transform: rotate(0deg);
+  }
+}
+
+/* The story streams in word by word: each word fades up from a blur at its own time
+   (--at, set in stream.tsx). */
+html:is([data-intro="running"], [data-intro="writing"]) .c-signal .word {
+  opacity: 0;
+  filter: blur(5px);
+}
+html[data-intro="reveal"] .c-signal .word {
+  transition:
+    opacity 0.4s ease-out,
+    filter 0.4s ease-out;
+  transition-delay: var(--at, 0ms);
+}
+
+/* Everything else waits, then eases in with a stagger set by --i. */
+html:is([data-intro="running"], [data-intro="writing"]) .c-signal .intro-item {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(14px);
+}
+html[data-intro="reveal"] .c-signal .intro-item {
+  transition:
+    opacity 0.9s ease-out,
+    filter 0.9s ease-out,
+    transform 0.9s var(--ease);
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+html:is([data-intro="running"], [data-intro="writing"]) .c-signal :is(.section, .footer, .aurora) {
+  opacity: 0;
+}
+html[data-intro="reveal"] .c-signal :is(.section, .footer, .aurora) {
+  transition: opacity 1.2s ease-out 0.5s;
+}
+html[data-intro="reveal"] .c-signal .aurora {
+  transition-delay: 0s;
+}
+/* The highlighter is drawn once its words have landed: across, then back. */
+html:is([data-intro="running"], [data-intro="writing"]) .c-signal .mark-pass {
+  stroke-dashoffset: 1.02;
+}
+html[data-intro="reveal"] .c-signal .mark-pass {
+  animation: signal-mark-draw 0.36s ease-out calc(var(--at, 0ms) + 0.42s) both;
+}
+html[data-intro="reveal"] .c-signal .mark-pass + .mark-pass {
+  animation-duration: 0.32s;
+  animation-delay: calc(var(--at, 0ms) + 0.8s);
+}
+@keyframes signal-mark-draw {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+}
+
+/* ── Chips arriving ──
+   A company's chip does not fade in like a word. It appears at its turn in the stream
+   (--at) and makes an entrance of its own, in keeping with how it is dressed. Only clips,
+   transforms and colours move, never a size, so the lines around it stay still. All of it
+   lives under "reveal": skipping the intro, or its end, drops every chip to rest. */
+html[data-intro="reveal"] .c-signal .word:has(> .brand[data-brand], > .cyber) {
+  transition: opacity 1ms linear var(--at, 0ms);
+}
+
+/* Zealot: an empty field opens, the name is typed into it a character at a time behind the
+   cursor (CyberText is scrambling the letters meanwhile), the corner ticks close in, and
+   the chip flares once when the last letter locks. --n is the number of letters. */
+html[data-intro="reveal"] .c-signal .cyber {
+  animation:
+    signal-in-cyber-field 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) var(--at, 0ms) both,
+    signal-in-cyber-lock 0.7s ease-out calc(var(--at, 0ms) + 0.98s);
+}
+html[data-intro="reveal"] .c-signal .cyber-text {
+  animation: signal-in-cyber-text 0.42s steps(var(--n, 6), end) calc(var(--at, 0ms) + 0.22s) both;
+}
+/* The cursor has been blinking since the page loaded; it is held solid while it types and
+   until the letters lock, then goes back to blinking. */
+html[data-intro="reveal"] .c-signal .cyber-cursor {
+  animation:
+    signal-blink 1.05s steps(1, end) infinite,
+    signal-in-cyber-cursor 0.42s steps(var(--n, 6), end) calc(var(--at, 0ms) + 0.22s) both,
+    signal-in-cyber-solid 1s linear var(--at, 0ms) backwards;
+}
+html[data-intro="reveal"] .c-signal .cyber::before {
+  animation: signal-in-cyber-tick 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--at, 0ms) + 0.04s) both;
+  --from: -7px;
+}
+html[data-intro="reveal"] .c-signal .cyber::after {
+  animation: signal-in-cyber-tick 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--at, 0ms) + 0.3s) both;
+  --from: 7px;
+}
+@keyframes signal-in-cyber-field {
+  from {
+    clip-path: inset(-12px 100% -12px -12px);
+  }
+  to {
+    clip-path: inset(-12px);
+  }
+}
+@keyframes signal-in-cyber-text {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+/* A letter is 1ch wide less the prose's tightened spacing. */
+@keyframes signal-in-cyber-cursor {
+  from {
+    transform: translateX(calc(var(--n, 6) * (0.012em - 1ch)));
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes signal-in-cyber-solid {
+  from,
+  to {
+    opacity: 0.85;
+  }
+}
+@keyframes signal-in-cyber-tick {
+  from {
+    opacity: 0;
+    transform: translate(var(--from), var(--from));
+  }
+}
+@keyframes signal-in-cyber-lock {
+  from {
+    box-shadow:
+      inset 0 0 0 1px var(--signal),
+      0 0 20px 1px var(--signal-glow);
+  }
+}
+
+/* UT Dallas: a comet crosses, and the chip is what it leaves behind. The wipe and the
+   comet cover the same 150% of the chip's width in the same time, so the comet's head is
+   always the wipe's edge. The logo spins to rest and the ring cools from hot. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="utd"] {
+  animation:
+    signal-in-utd 0.8s cubic-bezier(0.4, 0.1, 0.3, 1) var(--at, 0ms) both,
+    signal-in-utd-ring 1.1s ease-out calc(var(--at, 0ms) + 0.35s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="utd"]::after {
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  height: auto;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 100% 50%, #fff 0, #ffd08a 0.16em, transparent 0.5em),
+    linear-gradient(90deg, transparent, rgb(232 117 0 / 0.3) 55%, rgb(255 178 92 / 0.85));
+  animation: signal-in-utd-comet 0.8s cubic-bezier(0.4, 0.1, 0.3, 1) var(--at, 0ms) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="utd"] .brand-mark {
+  animation: signal-in-spin 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) var(--at, 0ms) both;
+}
+@keyframes signal-in-utd {
+  from {
+    clip-path: inset(0 100% 0 0 round 6px);
+  }
+  to {
+    clip-path: inset(0 -50% 0 0 round 6px);
+  }
+}
+@keyframes signal-in-utd-comet {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 110%;
+  }
+}
+@keyframes signal-in-utd-ring {
+  from {
+    box-shadow: inset 0 0 0 1px rgb(255 160 60 / 0.95);
+  }
+}
+@keyframes signal-in-spin {
+  from {
+    transform: rotate(-140deg) scale(0.4);
+  }
+}
+
+/* Amazon: the box is delivered (it drops, squashes and settles), the name comes up beside
+   it, and the smile is drawn underneath from left to right, arrowhead last. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="amazon"] .brand-mark {
+  transform-origin: 50% 100%;
+  animation: signal-in-amazon-box 0.62s linear var(--at, 0ms) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="amazon"] .brand-name {
+  animation: signal-in-rise 0.4s var(--ease) calc(var(--at, 0ms) + 0.16s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="amazon"]::after {
+  animation: signal-in-amazon-smile 0.5s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--at, 0ms) + 0.42s) both;
+}
+@keyframes signal-in-amazon-box {
+  0% {
+    opacity: 0;
+    transform: translateY(-1.15em) rotate(-16deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  15% {
+    opacity: 1;
+  }
+  48% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  62% {
+    transform: scale(1.16, 0.8);
+    animation-timing-function: ease-in-out;
+  }
+  80% {
+    transform: translateY(-0.1em) scale(0.96, 1.05);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes signal-in-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+@keyframes signal-in-amazon-smile {
+  from {
+    clip-path: inset(-2px 100% -2px -2px);
+  }
+  to {
+    clip-path: inset(-2px);
+  }
+}
+
+/* The three below build their chip out of spare layers (.brand-fx in Brand.tsx), which
+   may leave the chip's box. So for the length of the intro the chip stops clipping, and
+   whatever must stay inside it is clipped on its own. */
+html[data-intro="reveal"] .c-signal .brand:is([data-brand="anduril"], [data-brand="speck"], [data-brand="yc"]) {
+  overflow: visible;
+  isolation: isolate;
+}
+html[data-intro="reveal"] .c-signal .brand:is([data-brand="anduril"], [data-brand="speck"], [data-brand="yc"]) .brand-fx {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  pointer-events: none;
+}
+@keyframes signal-in-gone {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes signal-in-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Anduril is named for a sword that was reforged from its shards. So: three shards of the
+   plate fly in and slam together, the seams glow where they are welded, the plate takes
+   the blow, and a glint runs down the finished blade, leaving the name behind it. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] {
+  background: none;
+  animation: signal-in-anduril-blow 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--at, 0ms) + 0.5s);
+}
+/* Once the shards have met, the layer under them becomes the whole plate. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx {
+  border-radius: 3px;
+  animation: signal-in-anduril-plate 1ms linear calc(var(--at, 0ms) + 0.5s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx i {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  animation:
+    signal-in-anduril-shard 0.34s cubic-bezier(0.55, 0, 0.85, 0.45) calc(var(--at, 0ms) + var(--late, 0s)) both,
+    signal-in-gone 0.12s linear calc(var(--at, 0ms) + 0.58s) forwards;
+}
+/* The cuts lean the same way, and each shard overlaps the next by a hair so no page
+   shows through the joins. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx i:nth-child(1) {
+  --dx: -1.15em;
+  --dy: -0.6em;
+  --turn: -20deg;
+  clip-path: polygon(0 0, 38.5% 0, 28.5% 100%, 0 100%);
+  transform-origin: 17% 50%;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx i:nth-child(2) {
+  --dx: 0.2em;
+  --dy: -1.1em;
+  --turn: 14deg;
+  --late: 0.07s;
+  clip-path: polygon(38% 0, 72.5% 0, 62.5% 100%, 28% 100%);
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx i:nth-child(3) {
+  --dx: 1.2em;
+  --dy: 0.7em;
+  --turn: 18deg;
+  --late: 0.14s;
+  clip-path: polygon(72% 0, 100% 0, 100% 100%, 62% 100%);
+  transform-origin: 83% 50%;
+}
+/* The two seams, as slivers along the cuts. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#fff, #ffb454);
+  clip-path: polygon(
+    calc(38% - 1.2px) 0,
+    calc(38% + 1.2px) 0,
+    calc(28% + 1.2px) 100%,
+    calc(28% - 1.2px) 100%,
+    calc(38% - 1.2px) 0,
+    calc(72% - 1.2px) 0,
+    calc(72% + 1.2px) 0,
+    calc(62% + 1.2px) 100%,
+    calc(62% - 1.2px) 100%,
+    calc(72% - 1.2px) 0
+  );
+  animation: signal-in-anduril-weld 0.5s ease-out calc(var(--at, 0ms) + 0.46s) both;
+}
+/* The glint stays inside the plate now that the chip does not clip: it is a band of the
+   layer's background that slides from before the left edge to past the right one. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"]::after {
+  left: 0;
+  width: 100%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--bg) 42%, transparent), transparent)
+    no-repeat -52% 0 / 34% 100%;
+  animation: signal-in-anduril-glint 0.5s linear calc(var(--at, 0ms) + 0.62s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-mark {
+  animation: signal-in-fade 0.18s linear calc(var(--at, 0ms) + 0.5s) both;
+}
+/* Timed to the glint: this is when its middle crosses the name. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-name {
+  animation: signal-in-anduril-name 0.25s linear calc(var(--at, 0ms) + 0.78s) both;
+}
+@keyframes signal-in-anduril-shard {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn));
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes signal-in-anduril-plate {
+  from {
+    background-color: transparent;
+  }
+  to {
+    background-color: var(--ink);
+  }
+}
+@keyframes signal-in-anduril-weld {
+  0% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes signal-in-anduril-blow {
+  from {
+    transform: scale(1.09);
+  }
+}
+@keyframes signal-in-anduril-glint {
+  from {
+    background-position: -52% 0;
+  }
+  to {
+    background-position: 152% 0;
+  }
+}
+@keyframes signal-in-anduril-name {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -0.2em 0 0);
+  }
+}
+
+/* Speck: loose specks spiral in from around the line and gather where the logo will be.
+   The navy floods out of that point, the logo lands, and the specks settle into the
+   chip's pattern. The plate is a layer here so the flood can clip it while the loose
+   specks stay free; the name is clipped by the same circle, measured from its own box. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] {
+  background: none;
+  box-shadow: none;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.71em;
+  width: 2px;
+  height: 2px;
+  margin: -1px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation:
+    signal-in-speck-gather 0.52s cubic-bezier(0.45, 0, 0.8, 0.45) var(--at, 0ms) both,
+    signal-in-fade 0.14s linear var(--at, 0ms) both,
+    signal-in-gone 0.08s linear calc(var(--at, 0ms) + 0.5s) forwards;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .brand-fx {
+  --cx: 0.71em;
+  border-radius: 6px;
+  background: var(--plate);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  animation:
+    signal-in-speck-flood 0.62s linear calc(var(--at, 0ms) + 0.46s) both,
+    signal-in-speck-drift 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--at, 0ms) + 0.46s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .brand-fx i {
+  display: none;
+}
+/* The name starts 1.57em into the chip, so the logo's middle is 0.86em to its left. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .brand-name {
+  --cx: -0.86em;
+  animation: signal-in-speck-flood 0.62s linear calc(var(--at, 0ms) + 0.46s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .brand-mark {
+  animation: signal-in-speck-mark 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--at, 0ms) + 0.5s) both;
+}
+/* Eight specks as the shadows of one dot: each closes on the dot while the whole turns,
+   so they come in on spirals. */
+@keyframes signal-in-speck-gather {
+  from {
+    transform: rotate(-150deg);
+    box-shadow:
+      -2.1em -1em 0 0.6px var(--speck),
+      0.9em -1.6em 0 0.2px var(--speck),
+      3.3em -1.1em 0 0.8px var(--speck),
+      5em 0.3em 0 0.3px var(--speck),
+      3.4em 1.5em 0 0.6px var(--speck),
+      1em 1.7em 0 0.9px var(--speck),
+      -1.7em 1.1em 0 0.2px var(--speck),
+      -3em 0.1em 0 0.5px var(--speck);
+  }
+  to {
+    transform: none;
+    box-shadow:
+      0 0 0 0.6px var(--speck),
+      0 0 0 0.2px var(--speck),
+      0 0 0 0.8px var(--speck),
+      0 0 0 0.3px var(--speck),
+      0 0 0 0.6px var(--speck),
+      0 0 0 0.9px var(--speck),
+      0 0 0 0.2px var(--speck),
+      0 0 0 0.5px var(--speck);
+  }
+}
+@keyframes signal-in-speck-flood {
+  0% {
+    clip-path: circle(0 at var(--cx) 50%);
+    animation-timing-function: cubic-bezier(0.34, 1.7, 0.64, 1);
+  }
+  22% {
+    clip-path: circle(0.5em at var(--cx) 50%);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  100% {
+    clip-path: circle(7em at var(--cx) 50%);
+  }
+}
+@keyframes signal-in-speck-mark {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+}
+@keyframes signal-in-speck-drift {
+  from {
+    background-position:
+      22px -15px,
+      -18px 20px,
+      0 0;
+  }
+}
+
+/* Y Combinator runs Hacker News, so this one gets upvoted. A grey arrow appears, is
+   pressed and turns orange, and shoots up; the orange bar grows up from the baseline
+   after it, and the logo and the name ride up into the bar. Each of those two is clipped
+   against its own slide, so neither shows below the bar on the way. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] {
+  background: linear-gradient(#ff6600, #ff6600) no-repeat 50% 100% / 100% 100%;
+  animation: signal-in-yc-bar 0.36s cubic-bezier(0.3, 1.35, 0.5, 1) calc(var(--at, 0ms) + 0.34s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx {
+  z-index: 1;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx i {
+  display: none;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx i:first-child {
+  position: absolute;
+  top: 50%;
+  left: 0.71em;
+  display: block;
+  width: 0.7em;
+  height: 0.6em;
+  margin: -0.32em 0 0 -0.35em;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  animation: signal-in-yc-vote 0.8s linear var(--at, 0ms) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-mark {
+  animation: signal-in-yc-mark 0.44s cubic-bezier(0.3, 1.3, 0.5, 1) calc(var(--at, 0ms) + 0.38s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-name {
+  animation: signal-in-yc-name 0.44s cubic-bezier(0.3, 1.3, 0.5, 1) calc(var(--at, 0ms) + 0.43s) both;
+}
+@keyframes signal-in-yc-vote {
+  0% {
+    opacity: 1;
+    transform: scale(0);
+    background: #828282;
+    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  22%,
+  34% {
+    opacity: 1;
+    transform: scale(1);
+    background: #828282;
+    animation-timing-function: ease-in;
+  }
+  43% {
+    opacity: 1;
+    transform: translateY(0.07em) scale(0.7);
+    background: #ff6600;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1.8em) scale(1.1);
+    background: #ff6600;
+  }
+}
+@keyframes signal-in-yc-bar {
+  from {
+    background-size: 100% 0;
+  }
+}
+/* The logo sits 0.21em below the bar's top edge, hence the difference from the name. */
+@keyframes signal-in-yc-mark {
+  from {
+    transform: translateY(1.5em);
+    clip-path: inset(-2px -2px 1.29em -2px);
+  }
+  to {
+    transform: none;
+    clip-path: inset(-2px -2px -0.21em -2px);
+  }
+}
+@keyframes signal-in-yc-name {
+  from {
+    transform: translateY(1.5em);
+    clip-path: inset(0 0 1.5em 0);
+  }
+  to {
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ── Fast-forward ──
+   A pill at the foot of the window while the intro plays (IntroControl.tsx). It is not
+   there before the intro starts or after it ends, so it is never in the tab order then. */
+.c-signal .intro-controls {
+  position: fixed;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 70;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 10px 28px -12px hsl(var(--shadow) / 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 8px) scale(0.96);
+  transition:
+    opacity 0.18s ease-in,
+    transform 0.18s ease-in,
+    visibility 0s linear 0.18s;
+}
+html:is([data-intro="writing"], [data-intro="reveal"]) .c-signal .intro-controls {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 0.3s var(--ease) 0.35s,
+    transform 0.3s var(--ease) 0.35s,
+    visibility 0s 0.35s;
+}
+.c-signal .intro-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 13px 0 11px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 30px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.c-signal .intro-control:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.c-signal .intro-control[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent-text);
+}
+.c-signal .intro-control:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.c-signal .intro-control svg {
+  width: 15px;
+  height: 15px;
+  overflow: visible;
+}
+/* The two arrows lean forward on hover, and run while it is fast-forwarding. */
+.c-signal .intro-control path {
+  transition: transform 0.25s var(--ease);
+}
+.c-signal .intro-control:hover path:last-child {
+  transform: translateX(1.5px);
+}
+.c-signal .intro-control[aria-pressed="true"] path {
+  animation: signal-fast 0.5s ease-in-out infinite;
+}
+.c-signal .intro-control[aria-pressed="true"] path:last-child {
+  animation-delay: 0.1s;
+}
+@keyframes signal-fast {
+  50% {
+    transform: translateX(2px);
+  }
+}
+
+/* ───────────────────────── Responsive ───────────────────────── */
+
+@media (max-width: 960px) {
+  .c-signal main {
+    gap: 104px;
+    padding-top: 128px;
+  }
+  .c-signal .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 72px;
+  }
+  .c-signal .hero-aside {
+    justify-self: center;
+  }
+  .c-signal .lanyard {
+    top: -64px;
+    height: 90px;
+  }
+  .c-signal .section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-top: 24px;
+  }
+  .c-signal .section-head {
+    position: static;
+  }
+  .c-signal .section-title {
+    font-size: 36px;
+  }
+  .c-signal .footer {
+    margin-top: 104px;
+  }
+}
+
+@media (max-width: 640px) {
+  .c-signal .container {
+    width: min(100% - 40px, var(--container));
+  }
+  .c-signal main {
+    gap: 88px;
+    padding-top: 112px;
+  }
+  .c-signal .prose {
+    font-size: 16.5px;
+    line-height: 1.7;
+  }
+  .c-signal .hacks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 14px;
+  }
+  .c-signal .job-link {
+    gap: 14px;
+  }
+  /* The hover arrow would wrap onto a line of its own under a long role. */
+  .c-signal .job-title .arrow {
+    display: none;
+  }
+  .c-signal .job-dates-full {
+    display: none;
+  }
+  .c-signal .job-dates-short {
+    display: inline;
+  }
+  .c-signal .repo-link {
+    grid-template-columns: minmax(0, 1fr) 14px;
+    gap: 2px 12px;
+  }
+  .c-signal .repo-description {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .c-signal .footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .c-signal .footer-meta {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-signal .form,
+.c-signal .cyber-cursor {
+    animation: none;
+  }
+  html.js .c-signal .reveal,
+.c-signal .badge-card,
+.c-signal .sticker,
+.c-signal .hack-frame,
+.c-signal .hack-image,
+.c-signal .brand-mark,
+.c-signal .repo-link {
+    transition: none;
+  }
+  html.js .c-signal .section:not([data-revealed]) .reveal {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+/* ═════════════════════════ Variations ═════════════════════════
+   Everything below only applies when the root carries a non-default switch (variants.ts).
+   The default look (cobalt / badge-right / dots / serif / side / sticker) is the CSS above. */
+
+/* ───────────── Palettes ─────────────
+   A palette swaps the neutral scale (by re-pointing --slate-* at another Radix grey, which
+   flips with the theme on its own), the three hues, the forms and the page colours. */
+
+/* Dusk: mauve greys, violet into rose, and a cyan signal. */
+.c-signal[data-palette="dusk"] {
+  --slate-1: var(--mauve-1); --slate-2: var(--mauve-2); --slate-3: var(--mauve-3); --slate-4: var(--mauve-4);
+  --slate-5: var(--mauve-5); --slate-6: var(--mauve-6); --slate-7: var(--mauve-7); --slate-8: var(--mauve-8);
+  --slate-9: var(--mauve-9); --slate-10: var(--mauve-10); --slate-11: var(--mauve-11); --slate-12: var(--mauve-12);
+  --slate-a3: var(--mauve-a3); --slate-a4: var(--mauve-a4); --slate-a5: var(--mauve-a5); --slate-a6: var(--mauve-a6);
+  --slate-a7: var(--mauve-a7); --slate-a8: var(--mauve-a8);
+  --bg: #f9f6fc;
+  --accent: var(--purple-9);
+  --accent-text: var(--purple-11);
+  --accent-soft: var(--purple-a3);
+  --accent-wash: var(--purple-5);
+  --accent-select: var(--purple-a5);
+  --second: var(--pink-9);
+  --second-wash: var(--pink-5);
+  --third: var(--iris-9);
+  --signal: #0b7f9c;
+  --signal-glow: rgb(11 127 156 / 0.28);
+  --form-a-deep: #5b21b6; --form-a-mid: #9455d6; --form-a-light: #dcc2f5;
+  --form-b-deep: #b0216f; --form-b-mid: #e4569f; --form-b-light: #fbc9e1;
+  --form-c-deep: #3a3ac0; --form-c-mid: #6f6ff2; --form-c-light: #c6c6ff;
+  --field-dot: rgb(64 40 84 / 0.2);
+  --field-hot: #9455d6;
+  --shadow: 280 40% 22%;
+}
+.dark .c-signal[data-palette="dusk"] {
+  --bg: #100c15;
+  --surface: #1a1522;
+  --signal: #5fe6ff;
+  --signal-glow: rgb(95 230 255 / 0.35);
+  --field-dot: rgb(236 220 255 / 0.13);
+  --field-hot: #f08bc4;
+  --shadow: 280 60% 3%;
+}
+
+/* Phosphor: green-tinted greys and a jade accent; the whole page leans terminal. */
+.c-signal[data-palette="phosphor"] {
+  --slate-1: var(--sage-1); --slate-2: var(--sage-2); --slate-3: var(--sage-3); --slate-4: var(--sage-4);
+  --slate-5: var(--sage-5); --slate-6: var(--sage-6); --slate-7: var(--sage-7); --slate-8: var(--sage-8);
+  --slate-9: var(--sage-9); --slate-10: var(--sage-10); --slate-11: var(--sage-11); --slate-12: var(--sage-12);
+  --slate-a3: var(--sage-a3); --slate-a4: var(--sage-a4); --slate-a5: var(--sage-a5); --slate-a6: var(--sage-a6);
+  --slate-a7: var(--sage-a7); --slate-a8: var(--sage-a8);
+  --bg: #f3f7f4;
+  --accent: var(--jade-9);
+  --accent-text: var(--jade-11);
+  --accent-soft: var(--jade-a3);
+  --accent-wash: var(--jade-5);
+  --accent-select: var(--jade-a5);
+  --second: var(--teal-9);
+  --second-wash: var(--teal-5);
+  --third: var(--lime-9);
+  --form-a-deep: #0a6e4c; --form-a-mid: #1bb37f; --form-a-light: #a5f0d0;
+  --form-b-deep: #0a6a70; --form-b-mid: #14a6a2; --form-b-light: #a6ede8;
+  --form-c-deep: #4f7d12; --form-c-mid: #93c92d; --form-c-light: #dff5a6;
+  --field-dot: rgb(28 60 44 / 0.17);
+  --field-hot: #0f9d66;
+  --shadow: 150 35% 18%;
+}
+.dark .c-signal[data-palette="phosphor"] {
+  --bg: #080c0a;
+  --surface: #111814;
+  --field-dot: rgb(190 255 220 / 0.11);
+  --field-hot: #4ff28f;
+  --aurora: 0.6;
+  --shadow: 150 60% 2%;
+}
+
+/* Paper: sand greys on warm paper, a ruby accent with ink blue behind it. */
+.c-signal[data-palette="paper"] {
+  --slate-1: var(--sand-1); --slate-2: var(--sand-2); --slate-3: var(--sand-3); --slate-4: var(--sand-4);
+  --slate-5: var(--sand-5); --slate-6: var(--sand-6); --slate-7: var(--sand-7); --slate-8: var(--sand-8);
+  --slate-9: var(--sand-9); --slate-10: var(--sand-10); --slate-11: var(--sand-11); --slate-12: var(--sand-12);
+  --slate-a3: var(--sand-a3); --slate-a4: var(--sand-a4); --slate-a5: var(--sand-a5); --slate-a6: var(--sand-a6);
+  --slate-a7: var(--sand-a7); --slate-a8: var(--sand-a8);
+  --bg: #f6f3ec;
+  --surface: #fffdf8;
+  --accent: var(--ruby-9);
+  --accent-text: var(--ruby-11);
+  --accent-soft: var(--ruby-a3);
+  --accent-wash: var(--ruby-5);
+  --accent-select: var(--ruby-a5);
+  --second: var(--indigo-9);
+  --second-wash: var(--indigo-5);
+  --third: var(--amber-9);
+  --signal: #0a7a40;
+  --form-a-deep: #a81d43; --form-a-mid: #e0486b; --form-a-light: #f9bfcc;
+  --form-b-deep: #1d2a8f; --form-b-mid: #4a5fe0; --form-b-light: #bcc7ff;
+  --form-c-deep: #b47a08; --form-c-mid: #f0b429; --form-c-light: #fde9a8;
+  --field-dot: rgb(74 60 36 / 0.2);
+  --field-hot: #e0486b;
+  --aurora: 0.55;
+  --shadow: 35 35% 20%;
+}
+.dark .c-signal[data-palette="paper"] {
+  --bg: #121110;
+  --surface: #1c1a18;
+  --signal: #4ff28f;
+  --field-dot: rgb(255 240 214 / 0.12);
+  --field-hot: #ff8fa3;
+  --aurora: 0.5;
+  --shadow: 35 40% 2%;
+}
+
+/* Mono: pure greys, ink for the accent, and the signal green as the only colour. */
+.c-signal[data-palette="mono"] {
+  --slate-1: var(--gray-1); --slate-2: var(--gray-2); --slate-3: var(--gray-3); --slate-4: var(--gray-4);
+  --slate-5: var(--gray-5); --slate-6: var(--gray-6); --slate-7: var(--gray-7); --slate-8: var(--gray-8);
+  --slate-9: var(--gray-9); --slate-10: var(--gray-10); --slate-11: var(--gray-11); --slate-12: var(--gray-12);
+  --slate-a3: var(--gray-a3); --slate-a4: var(--gray-a4); --slate-a5: var(--gray-a5); --slate-a6: var(--gray-a6);
+  --slate-a7: var(--gray-a7); --slate-a8: var(--gray-a8);
+  --bg: #f7f7f7;
+  --accent: var(--gray-12);
+  --accent-text: var(--gray-12);
+  --accent-soft: var(--gray-a3);
+  --accent-wash: var(--gray-5);
+  --accent-select: var(--gray-a5);
+  --second: var(--gray-9);
+  --second-wash: var(--gray-4);
+  --third: var(--gray-8);
+  --form-a-deep: #1d1f22; --form-a-mid: #5e6268; --form-a-light: #cfd2d6;
+  --form-b-deep: #55585e; --form-b-mid: #a3a7ad; --form-b-light: #f1f2f3;
+  --form-c-deep: #2c2e32; --form-c-mid: #7b7f86; --form-c-light: #dfe1e4;
+  --field-dot: rgb(30 30 30 / 0.2);
+  --field-hot: #0a8f4a;
+  --aurora: 0;
+  --shadow: 0 0% 15%;
+}
+.dark .c-signal[data-palette="mono"] {
+  --bg: #0c0c0c;
+  --surface: #161616;
+  --form-a-deep: #3a3d42; --form-a-mid: #8c9097; --form-a-light: #eceeef;
+  --form-b-deep: #202225; --form-b-mid: #54585e; --form-b-light: #b9bcc1;
+  --field-dot: rgb(255 255 255 / 0.13);
+  --field-hot: #4ff28f;
+  --shadow: 0 0% 0%;
+}
+.c-signal[data-palette="mono"] .mark-ink {
+  --mark-a: var(--signal);
+  --mark-b: var(--signal);
+}
+.dark .c-signal[data-palette="mono"] .badge-card {
+  box-shadow:
+    0 0 0 1px var(--slate-a5),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 40px 80px -30px rgb(0 0 0 / 0.8);
+}
+
+/* ───────────── Hero ───────────── */
+
+/* badge-left: the same hero, mirrored. */
+@media (min-width: 961px) {
+  .c-signal[data-hero="badge-left"] .hero {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .c-signal[data-hero="badge-left"] .hero-aside {
+    order: -1;
+    justify-self: start;
+  }
+  .c-signal[data-hero="badge-left"] .aurora {
+    transform: scaleX(-1);
+  }
+}
+
+/* banner: the hello line runs large across the top; the story and badge sit under it. */
+.c-signal[data-hero="banner"] .hero {
+  row-gap: 0;
+}
+.c-signal[data-hero="banner"] .hero-copy {
+  display: contents;
+}
+.c-signal[data-hero="banner"] .hello {
+  grid-column: 1 / -1;
+  margin-bottom: clamp(44px, 6vw, 76px);
+  font-size: clamp(27px, 6.2vw, 68px);
+  letter-spacing: -0.035em;
+}
+.c-signal[data-hero="banner"] .hello-name {
+  font-size: 2.6em;
+}
+@media (min-width: 961px) {
+  .c-signal[data-hero="banner"] main {
+    padding-top: 168px;
+  }
+  .c-signal[data-hero="banner"] .lanyard {
+    top: -150px;
+    height: 176px;
+  }
+}
+
+@media (max-width: 960px) {
+  /* The story and badge are separate grid rows here, so the gap is the badge's margin. */
+  .c-signal[data-hero="banner"] .hero-aside {
+    margin-top: 72px;
+  }
+}
+
+/* portrait: a framed photo instead of the badge (Portrait.tsx). */
+.c-signal .portrait {
+  position: relative;
+  margin: 12px 0 0;
+  padding: 10px 10px 4px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
+  box-shadow:
+    0 0 0 1px var(--line),
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 40px 70px -36px hsl(var(--shadow) / 0.6),
+    0 14px 28px -18px hsl(var(--shadow) / 0.35);
+  transform: rotate(2.4deg);
+  transition: transform 0.5s var(--ease);
+}
+.dark .c-signal .portrait {
+  box-shadow:
+    0 0 0 1px var(--slate-a5),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 40px 80px -30px rgb(0 0 0 / 0.8);
+}
+@media (hover: hover) {
+  .c-signal .portrait:hover {
+    transform: rotate(0deg) translateY(-3px);
+  }
+}
+.c-signal .portrait-photo {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 15px;
+  background: var(--slate-3);
+}
+.c-signal .portrait-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.c-signal .portrait-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+.c-signal .portrait-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 8px 10px;
+}
+.c-signal .portrait-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.c-signal .portrait-name {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.c-signal .portrait-place {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+/* ───────────── Section titles ───────────── */
+
+.c-signal[data-titles="roman"] .section-title {
+  font-size: 44px;
+  font-style: normal;
+  letter-spacing: -0.02em;
+}
+.c-signal[data-titles="roman"] .hack-type-name {
+  font-style: normal;
+}
+.c-signal[data-titles="sans"] .section-title {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.c-signal[data-titles="sans"] .hack-type-name {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.c-signal[data-titles="mono"] .section-title {
+  font-family: var(--font-mono);
+  font-size: 21px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-transform: lowercase;
+}
+.c-signal[data-titles="mono"] .section-title::after {
+  content: "_";
+  color: var(--signal);
+}
+.c-signal[data-titles="mono"] .hack-type-name {
+  font-family: var(--font-mono);
+  font-size: clamp(26px, 4vw, 36px);
+  font-style: normal;
+  font-weight: 500;
+  text-transform: lowercase;
+}
+@media (max-width: 960px) {
+  .c-signal[data-titles="roman"] .section-title {
+    font-size: 38px;
+  }
+  .c-signal[data-titles="sans"] .section-title {
+    font-size: 28px;
+  }
+}
+
+/* ───────────── Sections: stacked ─────────────
+   The label sits on top as one line and the content takes the full width. */
+
+.c-signal[data-sections="stacked"] .section {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  padding-top: 26px;
+}
+.c-signal[data-sections="stacked"] .section-head {
+  position: static;
+}
+@media (min-width: 961px) {
+  /* More room across, so the nine cards sit five and four. */
+  .c-signal[data-sections="stacked"] .hacks {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .c-signal[data-sections="stacked"] .repo-link {
+    grid-template-columns: 240px minmax(0, 1fr) 14px;
+  }
+}
+@media (max-width: 960px) {
+  .c-signal[data-sections="stacked"] .section {
+    gap: 28px;
+  }
+}
+
+/* ───────────── Hackathon cards: caption ─────────────
+   The event is a plain mono line under the screenshot instead of a sticker on it. */
+
+.c-signal[data-cards="caption"] .sticker {
+  position: static;
+  align-self: flex-start;
+  margin-bottom: -6px;
+  padding: 0 2px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent-text);
+  /* Sans, not mono: one event name starts with "𝕏", which the mono face lacks. */
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 16px;
+  text-transform: uppercase;
+  transform: none;
+}
+.c-signal[data-cards="caption"][data-palette="mono"] .sticker {
+  color: var(--muted);
+}
+.c-signal[data-cards="caption"] .hack-link:hover .sticker {
+  transform: none;
+}
+.c-signal[data-cards="caption"] .hacks {
+  padding-top: 2px;
+}
