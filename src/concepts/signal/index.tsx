@@ -1,4 +1,5 @@
 import { Footer } from "./Footer";
+import { FooterBridge } from "./FooterBridge";
 import { Hero } from "./Hero";
 import { IntroControl } from "./IntroControl";
 import { SignalField } from "./SignalField";
@@ -27,7 +28,6 @@ export default function Signal({ variant = VARIANTS[0] }: { variant?: Variant })
           Skip to content
         </a>
         <div aria-hidden="true" className="aurora" />
-        <div aria-hidden="true" className="vista" />
         <SignalField mark={variant.field} />
         <main className="container" id="main">
           <Hero aside={variant.hero === "portrait" ? "portrait" : "badge"} photo={variant.photo} />
@@ -35,8 +35,12 @@ export default function Signal({ variant = VARIANTS[0] }: { variant?: Variant })
           <Hackathons />
           <OpenSource />
         </main>
-        <div className="container">
-          <Footer />
+        {/* As tall as the footer, and the full width of the page, for the picture behind it. */}
+        <div className="footer-band">
+          <FooterBridge />
+          <div className="container">
+            <Footer />
+          </div>
         </div>
         <IntroControl />
       </div>

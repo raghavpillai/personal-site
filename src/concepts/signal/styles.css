@@ -187,26 +187,20 @@
   -webkit-mask-image: linear-gradient(#000 55%, transparent);
   mask-image: linear-gradient(#000 55%, transparent);
 }
-/* The Golden Gate Bridge in one-bit dots, tucked into the page's bottom right corner
-   behind the footer. It is footer-sized: its top is level with the top of the footer's
-   links. It is at half strength in the corner and fades in every direction, so it is gone
-   along its top and left edges. A dithered picture cannot be scaled without smearing its
-   dots, so there is one picture per screen density, each with one dot per device pixel
-   (scripts/make-footer-bridge.py). */
+/* The Golden Gate Bridge in one-bit dots, in the page's bottom right corner behind the
+   footer (FooterBridge.tsx draws it, and sets its size: as tall as the footer, so its top
+   is the footer's rule). It is at half strength in the corner and fades in every
+   direction, so it is gone along its top and left edges. The band is the footer's own
+   height: the footer's top margin collapses through it, so it starts at the rule. */
+.c-signal .footer-band {
+  position: relative;
+}
 .c-signal .vista {
   position: absolute;
   right: 0;
   bottom: 0;
   z-index: -2;
-  width: min(252px, 100%);
-  height: 108px;
   pointer-events: none;
-  background: url("/assets/footer-bridge-2x.png") right bottom / 252px 108px no-repeat;
-  background-image: image-set(
-    url("/assets/footer-bridge-1x.png") 1x,
-    url("/assets/footer-bridge-2x.png") 2x,
-    url("/assets/footer-bridge-3x.png") 3x
-  );
   image-rendering: pixelated;
   -webkit-mask-image: radial-gradient(farthest-side at 100% 100%, rgb(0 0 0 / 0.5), transparent);
   mask-image: radial-gradient(farthest-side at 100% 100%, rgb(0 0 0 / 0.5), transparent);
@@ -510,10 +504,18 @@ html:not(.dark) .c-signal .theme-moon {
   --plate: #111214;
   --volt: #dff140;
   --cool: #f1f2f3;
+  /* The logo here is a bare mark, not a filled tile, so it needs as much air on its left
+     as the name has on its right (other chips keep a tile 0.21em from the edge). The
+     entrance's measurements below all follow from these: the logo's square is the first
+     1.57em of the plate. */
+  padding: 0 0.42em 0 0.36em;
   border-radius: 3px;
   background: var(--plate);
   /* A hairline, so the plate still has an edge on the dark page. */
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+.c-signal .brand[data-brand="anduril"] .brand-mark {
+  margin-right: 0.3em;
 }
 .c-signal .brand[data-brand="anduril"] .brand-name {
   position: relative;
@@ -542,15 +544,15 @@ html:not(.dark) .c-signal .theme-moon {
   --pip: radial-gradient(circle, var(--volt) 0 0.7px, transparent 1.1px);
   content: "";
   position: absolute;
-  inset: 0 0 0 1.42em;
+  inset: 0 0 0 1.57em;
   background:
-    var(--pip) calc(0.45em - 1.5px) 0.11em / 3px 3px,
-    var(--pip) calc(1.08em - 1.5px) 0.11em / 3px 3px,
-    var(--pip) calc(1.71em - 1.5px) 0.11em / 3px 3px,
-    var(--pip) calc(2.31em - 1.5px) 0.11em / 3px 3px,
-    var(--pip) calc(2.91em - 1.5px) 0.11em / 3px 3px,
-    var(--pip) calc(3.28em - 1.5px) 0.11em / 3px 3px,
-    var(--pip) calc(3.65em - 1.5px) 0.11em / 3px 3px,
+    var(--pip) calc(0.39em - 1.5px) 0.11em / 3px 3px,
+    var(--pip) calc(1.02em - 1.5px) 0.11em / 3px 3px,
+    var(--pip) calc(1.65em - 1.5px) 0.11em / 3px 3px,
+    var(--pip) calc(2.25em - 1.5px) 0.11em / 3px 3px,
+    var(--pip) calc(2.85em - 1.5px) 0.11em / 3px 3px,
+    var(--pip) calc(3.22em - 1.5px) 0.11em / 3px 3px,
+    var(--pip) calc(3.59em - 1.5px) 0.11em / 3px 3px,
     repeating-linear-gradient(90deg, color-mix(in srgb, var(--volt) 75%, transparent) 0 1px, transparent 1px 1.5em)
       0 100% / 100% 4px,
     repeating-linear-gradient(90deg, color-mix(in srgb, var(--volt) 45%, transparent) 0 1px, transparent 1px 0.3em)
@@ -716,10 +718,10 @@ html:not(.dark) .c-signal .theme-moon {
     opacity: 0;
   }
 }
-/* It starts just past the tile (the plate's first 1.42em) and leaves by the right end. */
+/* It starts just past the logo (the plate's first 1.57em) and leaves by the right end. */
 @keyframes signal-anduril-sweep {
   from {
-    right: calc(100% - 1.42em);
+    right: calc(100% - 1.57em);
   }
   to {
     right: -2.4em;
@@ -826,38 +828,33 @@ html:not(.dark) .c-signal .theme-moon {
 
 /* Speck: the painted sky from its own site, with the clouds as a layer of their own (cut
    out of that painting) so they can drift, and its name in the font the site uses. Speck
-   pulled a team's data together from every tool they used and then acted for them, and
-   the hover plays that out: specks in the colours of those tools spiral into the logo,
-   which spins once; the clouds drift; the name falls apart into dots and condenses
-   again; a comet runs under it, and a "done" badge pops on the corner. */
+   sat in on sales calls and did the work that follows them, and the hover plays one out:
+   a recording light comes on, the name gives way to a voice (bars rising and falling),
+   the call ends and the name returns, and then three jobs are done without being asked:
+   an email, a calendar entry and a note each pop up over the chip and turn green. The
+   clouds are placed so that the clear sky between two banks of them is behind the name. */
 .c-signal .brand[data-brand="speck"] {
   --plate:
-    url("/assets/brands/speck-clouds.webp") 42% 100% / auto 170% no-repeat,
-    linear-gradient(#1b70b0, #29b0ce);
-  /* The loose specks' colour once they have joined, and the dots the name is made of. */
-  --speck: #2a4fc4;
-  --dots: radial-gradient(circle, #000 0.85px, transparent 1.15px);
+    url("/assets/brands/speck-clouds.webp") 18% -0.26em / auto 170% no-repeat,
+    linear-gradient(#135c9f, #1f8cc2);
   background: var(--plate);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
   transition:
     transform 0.25s var(--ease),
     background-position 1.6s cubic-bezier(0.2, 0.6, 0.2, 1);
 }
-/* The loose pieces fly in from outside the plate, so it stops clipping while hovered. */
+/* The three jobs appear above the plate, so it stops clipping while hovered. */
 .c-signal .brand[data-brand="speck"]:hover {
   contain: none;
   isolation: isolate;
   background-position:
-    58% 100%,
+    32% -0.26em,
     0 0;
 }
-/* White on sky and cloud alike, so the letters carry a little of the sky's shadow. */
+/* White on sky and cloud alike, so the letters are edged with the sky's darkest blue. */
 .c-signal .brand[data-brand="speck"] .brand-name {
   color: #fff;
-  filter: drop-shadow(0 0.5px 1.2px rgb(8 52 104 / 0.75));
-}
-.dark .c-signal .brand[data-brand="speck"] {
-  --speck: #b7c6ff;
+  filter: drop-shadow(0 0 1px rgb(6 44 96 / 0.95)) drop-shadow(0 0.5px 1.5px rgb(6 44 96 / 0.7));
 }
 .c-signal .brand[data-brand="speck"] .brand-mark {
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
@@ -866,24 +863,9 @@ html:not(.dark) .c-signal .theme-moon {
   --tall: 0.7em;
   --wide: 4;
 }
+/* The loose pieces, as they are whenever they are on stage (hover, or the entrance). */
 .c-signal .speck-fx {
   display: none;
-}
-/* The loose pieces, as they are whenever they are on stage (hover, or the entrance). Two
-   swarms of specks are each the shadows of one dot at the logo's middle. */
-.c-signal .brand[data-brand="speck"]:hover::before,
-.c-signal .brand[data-brand="speck"]:hover::after,
-html[data-intro="reveal"] .c-signal .brand[data-brand="speck"]::before,
-html[data-intro="reveal"] .c-signal .brand[data-brand="speck"]::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 0.71em;
-  width: 2px;
-  height: 2px;
-  margin: -1px;
-  border-radius: 50%;
-  pointer-events: none;
 }
 .c-signal .brand[data-brand="speck"]:hover .speck-fx,
 html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-fx {
@@ -893,193 +875,176 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-fx {
   display: block;
   pointer-events: none;
 }
-/* Two rings spread from the logo when the specks meet. */
-.c-signal .speck-fx i {
+/* The recording light, on the corner of the logo. */
+.c-signal .speck-rec {
   position: absolute;
-  top: 50%;
-  left: 0.71em;
-  width: 1em;
-  height: 1em;
-  margin: -0.5em;
-  border: 1px solid var(--speck);
+  top: 0.08em;
+  left: 0.08em;
+  width: 0.34em;
+  height: 0.34em;
   border-radius: 50%;
+  background: #ff4b4b;
+  box-shadow: 0 0 0 1px #fff;
   opacity: 0;
 }
-/* The comet is a streak along the foot of the plate, under the name. */
-.c-signal .speck-fx i:nth-child(3) {
-  top: auto;
-  bottom: 0.14em;
-  left: 1.3em;
-  width: 1em;
-  height: 1.5px;
-  margin: 0;
-  border: 0;
-  border-radius: 1px;
-  background: linear-gradient(90deg, transparent, #fff);
-  transform-origin: 100% 50%;
-}
-/* The badge sits on the plate's top right corner. */
-.c-signal .speck-fx svg {
+/* The voice: thirteen bars across the place where the name stands. */
+.c-signal .speck-wave {
   position: absolute;
-  top: -0.36em;
-  right: -0.36em;
-  width: 0.78em;
-  height: 0.78em;
+  inset: 0 0.5em 0 1.57em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  filter: drop-shadow(0 0 1px rgb(6 44 96 / 0.9));
+  opacity: 0;
+}
+.c-signal .speck-wave i {
+  --loud: 1;
+  width: 2px;
+  height: 0.92em;
+  border-radius: 1px;
+  background: #fff;
+  transform: scaleY(0.15);
+}
+.c-signal .speck-wave i:nth-child(3n) {
+  --loud: 0.55;
+}
+.c-signal .speck-wave i:nth-child(4n + 1) {
+  --loud: 0.75;
+}
+/* The three jobs: small white cards in a row above the plate's right end. */
+.c-signal .speck-job {
+  position: absolute;
+  top: -0.64em;
+  right: calc(1.74em - var(--n) * 0.82em);
+  width: 0.7em;
+  height: 0.7em;
   overflow: visible;
   opacity: 0;
 }
-.c-signal .speck-fx circle {
-  fill: #37d39b;
-  stroke: var(--bg);
-  stroke-width: 1.2;
+.c-signal .speck-job rect {
+  fill: #fff;
+  stroke: rgb(6 44 96 / 0.35);
+  stroke-width: 0.6;
 }
-.c-signal .speck-fx path {
+.c-signal .speck-job path {
   fill: none;
-  stroke: #062b1e;
-  stroke-width: 1.5;
+  stroke: #0b3f86;
+  stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* The hover, on one clock of about 1.4s. The logo is turned by the animation alone, so
-   the tilt other chips give their logo is switched off. */
-.c-signal .brand[data-brand="speck"]:hover .brand-mark {
-  transform: none;
-  animation: signal-speck-spin 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+/* The hover, on one clock of about 1.6s. */
+.c-signal .brand[data-brand="speck"]:hover .speck-rec {
+  animation: signal-speck-rec 0.66s linear 0.1s both;
 }
-.c-signal .brand[data-brand="speck"]:hover::before {
-  animation:
-    signal-speck-gather 0.5s cubic-bezier(0.45, 0, 0.8, 0.45) both,
-    signal-in-gone 0.08s linear 0.48s forwards;
+.c-signal .brand[data-brand="speck"]:hover .speck-wave {
+  animation: signal-speck-call 0.66s linear 0.1s both;
 }
-.c-signal .brand[data-brand="speck"]:hover::after {
-  animation:
-    signal-speck-gather-back 0.46s cubic-bezier(0.45, 0, 0.8, 0.45) 0.05s both,
-    signal-in-gone 0.08s linear 0.47s forwards;
-}
-.c-signal .brand[data-brand="speck"]:hover .speck-fx i {
-  animation: signal-speck-ring 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) 0.46s both;
-}
-.c-signal .brand[data-brand="speck"]:hover .speck-fx i:nth-child(2) {
-  animation-delay: 0.58s;
-}
-.c-signal .brand[data-brand="speck"]:hover .speck-fx i:nth-child(3) {
-  animation: signal-speck-comet 0.4s cubic-bezier(0.5, 0, 0.2, 1) 0.74s both;
-}
-.c-signal .brand[data-brand="speck"]:hover .speck-fx svg {
-  animation: signal-speck-done 0.6s linear 1.06s both;
+.c-signal .brand[data-brand="speck"]:hover .speck-wave i,
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-wave i {
+  animation: signal-speck-voice 0.44s ease-in-out calc(var(--n) * -73ms) infinite;
 }
 .c-signal .brand[data-brand="speck"]:hover .wordmark-letters {
-  animation: signal-speck-condense 0.6s cubic-bezier(0.3, 0, 0.2, 1) 0.12s backwards;
+  animation: signal-speck-hush 1s linear;
 }
-@keyframes signal-speck-spin {
-  to {
-    transform: rotate(360deg);
-  }
+.c-signal .brand[data-brand="speck"]:hover .speck-job {
+  animation: signal-speck-job 0.8s linear calc(0.82s + var(--n) * 0.14s) both;
 }
-/* Each speck closes on the dot while the whole swarm turns, so they come in on spirals.
-   They start in the colours of the tools the data came from and end as one colour. */
-@keyframes signal-speck-gather {
-  from {
-    transform: rotate(-150deg);
-    box-shadow:
-      -2.1em -1em 0 0.6px #ff7a59,
-      0.9em -1.6em 0 0.2px #00a1e0,
-      3.3em -1.1em 0 0.8px #ea4335,
-      5em 0.3em 0 0.3px #34a853,
-      3.4em 1.5em 0 0.6px #fbbc05,
-      1em 1.7em 0 0.9px #b36bd4,
-      -1.7em 1.1em 0 0.2px #0a66c2,
-      -3em 0.1em 0 0.5px #ff7a59;
-  }
-  to {
-    transform: none;
-    box-shadow:
-      0 0 0 0.6px var(--speck),
-      0 0 0 0.2px var(--speck),
-      0 0 0 0.8px var(--speck),
-      0 0 0 0.3px var(--speck),
-      0 0 0 0.6px var(--speck),
-      0 0 0 0.9px var(--speck),
-      0 0 0 0.2px var(--speck),
-      0 0 0 0.5px var(--speck);
-  }
+.c-signal .brand[data-brand="speck"]:hover .speck-job rect {
+  animation: signal-speck-job-done 0.8s linear calc(0.82s + var(--n) * 0.14s) both;
 }
-/* The second swarm turns the other way. */
-@keyframes signal-speck-gather-back {
-  from {
-    transform: rotate(130deg);
-    box-shadow:
-      -1.2em -1.5em 0 0.4px #fbbc05,
-      2.2em -1.4em 0 0.7px #b36bd4,
-      4.3em -0.4em 0 0.3px #00a1e0,
-      4.2em 1.2em 0 0.5px #ea4335,
-      1.9em 1.9em 0 0.3px #34a853,
-      -2.6em 0.9em 0 0.7px #0a66c2;
-  }
-  to {
-    transform: none;
-    box-shadow:
-      0 0 0 0.4px var(--speck),
-      0 0 0 0.7px var(--speck),
-      0 0 0 0.3px var(--speck),
-      0 0 0 0.5px var(--speck),
-      0 0 0 0.3px var(--speck),
-      0 0 0 0.7px var(--speck);
-  }
-}
-@keyframes signal-speck-ring {
+@keyframes signal-speck-rec {
   0% {
     opacity: 0;
-    transform: scale(0.2);
+    transform: scale(0.3);
   }
-  8% {
-    opacity: 0.9;
+  12%,
+  48%,
+  84% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  30%,
+  66% {
+    opacity: 0.35;
   }
   100% {
     opacity: 0;
-    transform: scale(3);
   }
 }
-@keyframes signal-speck-comet {
+/* The bars come up, and when the call ends they are pressed flat into a line and go. */
+@keyframes signal-speck-call {
   0% {
     opacity: 0;
-    transform: translateX(0) scaleX(0.2);
+    transform: scaleY(1);
   }
-  15%,
+  10%,
+  82% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.06);
+  }
+}
+@keyframes signal-speck-voice {
+  0%,
+  100% {
+    transform: scaleY(calc(var(--loud) * 0.2));
+  }
+  25% {
+    transform: scaleY(var(--loud));
+  }
+  50% {
+    transform: scaleY(calc(var(--loud) * 0.42));
+  }
+  75% {
+    transform: scaleY(calc(var(--loud) * 0.86));
+  }
+}
+/* The name steps aside for the voice and comes back when it is over. */
+@keyframes signal-speck-hush {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  10%,
+  64% {
+    opacity: 0;
+  }
   80% {
     opacity: 1;
   }
-  100% {
-    opacity: 0;
-    transform: translateX(2.9em) scaleX(1);
-  }
 }
-@keyframes signal-speck-done {
+/* A card pops up, turns green as its job is done, and drifts off. */
+@keyframes signal-speck-job {
   0% {
     opacity: 0;
-    transform: scale(0.2);
-    animation-timing-function: cubic-bezier(0.34, 1.7, 0.64, 1);
+    transform: translateY(0.7em) scale(0.5);
+    animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1);
   }
-  30%,
-  75% {
+  24% {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0) scale(1);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
   100% {
     opacity: 0;
-    transform: scale(1);
+    transform: translateY(-0.3em) scale(1);
   }
 }
-/* The name seen through a grid of dots. Far apart they are loose specks; drawn together
-   until they touch, they are the solid letters. */
-@keyframes signal-speck-condense {
-  from {
-    -webkit-mask: var(--dots) 50% 50% / 7px 7px;
-    mask: var(--dots) 50% 50% / 7px 7px;
+@keyframes signal-speck-job-done {
+  0%,
+  38% {
+    fill: #fff;
   }
-  to {
-    -webkit-mask: var(--dots) 50% 50% / 1.2px 1.2px;
-    mask: var(--dots) 50% 50% / 1.2px 1.2px;
+  50%,
+  100% {
+    fill: #7df0c2;
   }
 }
 
@@ -1454,15 +1419,19 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx {
    targeting corners. On hover (and when it arrives) the name is decrypted, and for as long
    as that takes the letters burn white, a scan runs down the plate, the sheen crosses, the
    corners spring out and back, and the glow swells; when the last letter locks it all
-   cools again. The plate is dark in both themes, so the neon is the same in both too. */
+   cools again. That is the dark page. On the light page the chip keeps its paler dress: a
+   wash of the signal colour with scan lines, and the name in that colour, unlit. */
 @property --cyber-spin {
   syntax: "<angle>";
   inherits: false;
   initial-value: 0deg;
 }
 .c-signal .cyber {
-  --neon: #4ff28f;
-  --neon-glow: color-mix(in srgb, var(--neon) 55%, transparent);
+  --neon: var(--signal);
+  --neon-glow: var(--signal-glow);
+  /* The letters' colour while they are being decrypted, and the bright point on the edge. */
+  --hot: var(--signal);
+  --glint: var(--signal);
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -1471,23 +1440,30 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx {
   margin-inline: 0.16em;
   padding: 0.04em 0.46em 0.06em 0.42em;
   border-radius: 5px;
-  box-shadow:
-    0 0 12px -3px var(--neon-glow),
-    0 0 26px -10px var(--neon-glow);
+  box-shadow: 0 0 14px -4px var(--neon-glow);
   color: var(--neon);
   font-family: var(--font-mono);
   font-size: 0.88em;
   font-weight: 600;
   line-height: 1.35;
-  text-shadow: 0 0 7px var(--neon-glow);
   white-space: nowrap;
   vertical-align: 0.03em;
   cursor: default;
   transition: box-shadow 0.8s ease-out;
 }
-/* The neon is the page's signal colour made bright, whichever palette is in use. */
+.dark .c-signal .cyber {
+  --neon: #4ff28f;
+  --neon-glow: color-mix(in srgb, var(--neon) 55%, transparent);
+  --hot: #f3fff8;
+  --glint: #fffbe0;
+  box-shadow:
+    0 0 12px -3px var(--neon-glow),
+    0 0 26px -10px var(--neon-glow);
+  text-shadow: 0 0 7px var(--neon-glow);
+}
+/* On the dark page the neon is the signal colour made bright, whichever palette is in use. */
 @supports (color: oklch(from red l c h)) {
-  .c-signal .cyber {
+  .dark .c-signal .cyber {
     --neon: oklch(from var(--signal) 0.87 0.19 h);
   }
 }
@@ -1504,6 +1480,11 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx {
   overflow: hidden;
   border-radius: inherit;
   background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.045) 0 1px, transparent 1px 3px),
+    color-mix(in srgb, var(--signal) 9%, transparent);
+}
+.dark .c-signal .cyber-plate {
+  background:
     radial-gradient(120% 100% at 50% 140%, color-mix(in srgb, var(--neon) 36%, transparent), transparent 64%),
     radial-gradient(circle, color-mix(in srgb, var(--neon) 20%, transparent) 0.5px, transparent 0.9px) 0 0 / 4px 4px,
     repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 3px),
@@ -1515,7 +1496,7 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx {
 }
 /* The edge: only the outermost pixel of this layer is kept, and its colours turn. */
 .c-signal .cyber-plate i:nth-child(1) {
-  --dim: color-mix(in srgb, var(--neon) 34%, transparent);
+  --dim: color-mix(in srgb, var(--neon) 30%, transparent);
   padding: 1px;
   border-radius: inherit;
   background: conic-gradient(
@@ -1523,11 +1504,11 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx {
     var(--dim) 0deg,
     var(--dim) 110deg,
     var(--neon) 165deg,
-    #fffbe0 180deg,
+    var(--glint) 180deg,
     var(--dim) 186deg,
     var(--dim) 290deg,
     var(--neon) 345deg,
-    #fffbe0 360deg
+    var(--glint) 360deg
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -1538,19 +1519,18 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx {
     linear-gradient(#000 0 0);
   animation: signal-cyber-orbit 6s linear infinite;
 }
-/* The sheen: a band of pale colours, off to the left until it crosses. */
+/* The sheen: a pale band, off to the left until it crosses. On the dark plate it is tinted
+   like a hologram. */
 .c-signal .cyber-plate i:nth-child(2) {
-  background: linear-gradient(
-      112deg,
-      transparent 40%,
-      rgb(90 255 230 / 0.3) 46%,
-      rgb(255 255 255 / 0.55) 50%,
-      rgb(205 160 255 / 0.3) 54%,
-      transparent 60%
-    )
-    100% 0 / 300% 100% no-repeat;
-  mix-blend-mode: screen;
+  --sheen: transparent 40%, rgb(255 255 255 / 0.8) 50%, transparent 60%;
+  background: linear-gradient(112deg, var(--sheen)) 100% 0 / 300% 100% no-repeat;
   animation: signal-cyber-sheen 7s ease-in-out 2.5s infinite;
+}
+.dark .c-signal .cyber-plate i:nth-child(2) {
+  --sheen:
+    transparent 40%, rgb(90 255 230 / 0.3) 46%, rgb(255 255 255 / 0.55) 50%, rgb(205 160 255 / 0.3) 54%,
+    transparent 60%;
+  mix-blend-mode: screen;
 }
 /* The scan, above the plate until a decrypt sends it down. */
 .c-signal .cyber-plate i:nth-child(3) {
@@ -1571,26 +1551,36 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx {
   width: 0.82em;
   height: 0.72em;
   fill: var(--neon);
+}
+.dark .c-signal .cyber-mark {
   filter: drop-shadow(0 0 3px var(--neon-glow));
 }
 .c-signal .cyber-text {
   transition: color 0.5s ease-out;
 }
 .c-signal .cyber[data-decrypting] .cyber-text {
-  color: #f3fff8;
+  color: var(--hot);
+  text-shadow:
+    -1px 0 rgb(255 0 80 / 0.45),
+    1px 0 rgb(0 200 255 / 0.45);
+  transition-duration: 0.05s;
+}
+.dark .c-signal .cyber[data-decrypting] .cyber-text {
   text-shadow:
     -1px 0 rgb(255 0 80 / 0.55),
     1px 0 rgb(0 200 255 / 0.55),
     0 0 9px var(--neon-glow);
-  transition-duration: 0.05s;
 }
 .c-signal .cyber-cursor {
   width: 0.55em;
   height: 1.05em;
   background: var(--neon);
+  opacity: 0.85;
+  animation: signal-blink 1.05s steps(1, end) infinite;
+}
+.dark .c-signal .cyber-cursor {
   box-shadow: 0 0 8px var(--neon-glow);
   opacity: 0.9;
-  animation: signal-blink 1.05s steps(1, end) infinite;
 }
 /* Four corners, like a targeting reticle: eight short strokes just outside the plate. */
 .c-signal .cyber-ticks {
@@ -1607,8 +1597,12 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx {
     linear-gradient(var(--neon), var(--neon)) right bottom / var(--tick) 1.5px,
     linear-gradient(var(--neon), var(--neon)) right bottom / 1.5px var(--tick);
   background-repeat: no-repeat;
-  filter: drop-shadow(0 0 2px var(--neon-glow));
+  opacity: 0.75;
   pointer-events: none;
+}
+.dark .c-signal .cyber-ticks {
+  filter: drop-shadow(0 0 2px var(--neon-glow));
+  opacity: 1;
 }
 .c-signal .cyber[data-decrypting] .cyber-ticks {
   animation: signal-cyber-lockon 0.9s cubic-bezier(0.3, 0, 0.2, 1);
@@ -2562,7 +2556,7 @@ html[data-intro="reveal"] .c-signal .cyber {
     signal-in-cyber-field 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) var(--at, 0ms) both,
     signal-in-cyber-lock 0.8s ease-out calc(var(--at, 0ms) + 0.98s);
 }
-html[data-intro="reveal"] .c-signal .cyber-plate {
+html.dark[data-intro="reveal"] .c-signal .cyber-plate {
   animation: signal-in-cyber-boot 0.55s ease-out var(--at, 0ms) both;
 }
 html[data-intro="reveal"] .c-signal .cyber-mark {
@@ -2798,7 +2792,7 @@ html[data-intro="reveal"] .c-signal .brand:is([data-brand="speck"], [data-brand=
    the plate's edge flashes as it locks. The opening and the scan share one clock, so the
    bright edge stays on the plate's end. */
 html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] {
-  transform-origin: 0.71em 50%;
+  transform-origin: 0.86em 50%;
   animation:
     signal-in-anduril-pop 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.3) var(--at, 0ms) both,
     signal-in-anduril-open 0.56s linear calc(var(--at, 0ms) + 0.4s) both,
@@ -2866,7 +2860,7 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx::befo
   content: "";
   position: absolute;
   top: 0.2em;
-  right: calc(0.52em + 3px);
+  right: calc(0.46em + 3px);
   width: 10px;
   height: 1px;
   background: linear-gradient(
@@ -2883,9 +2877,9 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx::befo
 html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx::after {
   content: "";
   position: absolute;
-  right: calc(0.52em + 2px);
+  right: calc(0.46em + 2px);
   bottom: 0.2em;
-  left: calc(1.64em + 2px);
+  left: calc(1.73em + 2px);
   height: 1px;
   background: var(--volt);
   transform-origin: 0 50%;
@@ -2906,10 +2900,10 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wisp-line {
     transform: scale(0.5);
   }
 }
-/* Shut, the plate is only the square that holds the Wisp (1.42em, the plate's height). */
+/* Shut, the plate is only the Wisp's square: the first 1.57em. */
 @keyframes signal-in-anduril-open {
   0% {
-    clip-path: inset(0 calc(100% - 1.42em) 0 0 round 3px);
+    clip-path: inset(0 calc(100% - 1.57em) 0 0 round 3px);
     animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
   }
   85%,
@@ -2919,7 +2913,7 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wisp-line {
 }
 @keyframes signal-in-anduril-scan {
   0% {
-    right: calc(100% - 1.42em);
+    right: calc(100% - 1.57em);
     opacity: 0;
     animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
   }
@@ -2944,13 +2938,13 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wisp-line {
    round the tile, and goes when the logo is drawn. */
 @keyframes signal-in-anduril-track {
   0% {
-    inset: 0.2em 0.26em 0.2em 1.38em;
+    inset: 0.2em 0.2em 0.2em 1.47em;
     opacity: 0;
     transform: scale(1.3);
     animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
   }
   16% {
-    inset: 0.2em 0.26em 0.2em 1.38em;
+    inset: 0.2em 0.2em 0.2em 1.47em;
     opacity: 1;
     transform: scale(1);
   }
@@ -2961,20 +2955,20 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wisp-line {
     opacity: 1;
   }
   36% {
-    inset: 0.2em 0.26em 0.2em 1.38em;
+    inset: 0.2em 0.2em 0.2em 1.47em;
     animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
   }
   62% {
-    inset: 0.1em calc(100% - 1.32em) 0.1em 0.1em;
+    inset: 0.1em calc(100% - 1.47em) 0.1em 0.25em;
     opacity: 1;
   }
   92% {
-    inset: 0.1em calc(100% - 1.32em) 0.1em 0.1em;
+    inset: 0.1em calc(100% - 1.47em) 0.1em 0.25em;
     opacity: 1;
     transform: scale(1);
   }
   100% {
-    inset: 0.1em calc(100% - 1.32em) 0.1em 0.1em;
+    inset: 0.1em calc(100% - 1.47em) 0.1em 0.25em;
     opacity: 0;
     transform: scale(1.25);
   }
@@ -3014,7 +3008,7 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wisp-line {
 @keyframes signal-in-anduril-ghost {
   0%,
   36% {
-    inset: 0.2em 0.26em 0.2em 1.38em;
+    inset: 0.2em 0.2em 0.2em 1.47em;
     opacity: 0;
     animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
   }
@@ -3022,12 +3016,12 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wisp-line {
     opacity: 0.4;
   }
   62% {
-    inset: 0.1em calc(100% - 1.32em) 0.1em 0.1em;
+    inset: 0.1em calc(100% - 1.47em) 0.1em 0.25em;
     opacity: 0.4;
   }
   70%,
   100% {
-    inset: 0.1em calc(100% - 1.32em) 0.1em 0.1em;
+    inset: 0.1em calc(100% - 1.47em) 0.1em 0.25em;
     opacity: 0;
   }
 }
@@ -3095,63 +3089,46 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wisp-line {
   }
 }
 
-/* Speck, in four beats over two seconds. Specks in the colours of a sales team's tools
-   spiral in from around the line, in two swarms turning opposite ways, and meet where the
-   logo will be. Two rings spread from that point, the navy floods out of it, and the logo
-   spins into place while the plate's own specks settle. The name arrives a letter at a
-   time, as loose dots that draw together into solid letters. Then Speck acts: a comet
-   runs along the foot of the plate, and a "done" badge pops on the corner and goes. The
-   plate is a layer here so the flood can clip it while the loose pieces stay free. */
+/* Speck, in four beats over two seconds. The sky floods out from where the logo lands,
+   with the clouds rolling in. A recording light comes on and a voice plays where the name
+   will be: Speck is on the call. The call ends, the bars are pressed flat, and the name
+   comes up a letter at a time. Then the follow-up happens by itself: an email, a calendar
+   entry and a note pop up over the chip, each turning green as it is done. The plate is a
+   layer here so the flood can clip it while the loose pieces stay free. */
 html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] {
   background: none;
   box-shadow: none;
-}
-html[data-intro="reveal"] .c-signal .brand[data-brand="speck"]::before {
-  animation:
-    signal-speck-gather 0.56s cubic-bezier(0.45, 0, 0.8, 0.45) var(--at, 0ms) both,
-    signal-in-fade 0.14s linear var(--at, 0ms) both,
-    signal-in-gone 0.08s linear calc(var(--at, 0ms) + 0.54s) forwards;
-}
-html[data-intro="reveal"] .c-signal .brand[data-brand="speck"]::after {
-  animation:
-    signal-speck-gather-back 0.5s cubic-bezier(0.45, 0, 0.8, 0.45) calc(var(--at, 0ms) + 0.06s) both,
-    signal-in-fade 0.14s linear calc(var(--at, 0ms) + 0.06s) both,
-    signal-in-gone 0.08s linear calc(var(--at, 0ms) + 0.54s) forwards;
-}
-html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-fx i {
-  animation: signal-speck-ring 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--at, 0ms) + 0.52s) both;
-}
-html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-fx i:nth-child(2) {
-  animation-delay: calc(var(--at, 0ms) + 0.66s);
-}
-html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-fx i:nth-child(3) {
-  animation: signal-speck-comet 0.42s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--at, 0ms) + 1.3s) both;
-}
-html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-fx svg {
-  animation: signal-speck-done 0.62s linear calc(var(--at, 0ms) + 1.62s) both;
 }
 html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .brand-fx {
   --cx: 0.71em;
   border-radius: 6px;
   background: var(--plate);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
   animation:
-    signal-in-speck-flood 0.62s linear calc(var(--at, 0ms) + 0.5s) both,
-    signal-in-speck-drift 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--at, 0ms) + 0.5s) both;
+    signal-in-speck-flood 0.62s linear var(--at, 0ms) both,
+    signal-in-speck-drift 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--at, 0ms) both;
 }
 html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .brand-fx i {
   display: none;
 }
 html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .brand-mark {
-  animation: signal-in-speck-mark 0.6s cubic-bezier(0.3, 1.25, 0.5, 1) calc(var(--at, 0ms) + 0.54s) both;
+  animation: signal-in-speck-mark 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--at, 0ms) + 0.04s) both;
 }
-/* The dots draw together across the whole name while its letters come in one by one. */
-html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .wordmark-letters {
-  animation: signal-speck-condense 0.75s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--at, 0ms) + 0.74s) backwards;
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-rec {
+  animation: signal-speck-rec 0.74s linear calc(var(--at, 0ms) + 0.26s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-wave {
+  animation: signal-speck-call 0.74s linear calc(var(--at, 0ms) + 0.26s) both;
 }
 /* A letter is moved in the font's units (a capital is 700 tall), not in pixels. */
 html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .wordmark-letters path {
-  animation: signal-in-speck-letter 0.4s var(--ease) calc(var(--at, 0ms) + 0.74s + var(--n) * 60ms) both;
+  animation: signal-in-speck-letter 0.36s var(--ease) calc(var(--at, 0ms) + 0.92s + var(--n) * 50ms) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-job {
+  animation: signal-speck-job 0.8s linear calc(var(--at, 0ms) + 1.24s + var(--n) * 0.14s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-job rect {
+  animation: signal-speck-job-done 0.8s linear calc(var(--at, 0ms) + 1.24s + var(--n) * 0.14s) both;
 }
 @keyframes signal-in-speck-flood {
   0% {
@@ -3169,20 +3146,20 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .wordmark-letters
 @keyframes signal-in-speck-mark {
   from {
     opacity: 0;
-    transform: scale(0.2) rotate(-300deg);
+    transform: scale(0.2) rotate(-40deg);
   }
 }
 @keyframes signal-in-speck-letter {
   from {
     opacity: 0;
-    transform: translateX(-260px);
+    transform: translateY(230px);
   }
 }
 /* The clouds roll in from the right as the sky opens. */
 @keyframes signal-in-speck-drift {
   from {
     background-position:
-      100% 100%,
+      85% -0.26em,
       0 0;
   }
 }
@@ -3521,12 +3498,11 @@ html:is([data-intro="writing"], [data-intro="reveal"]) .c-signal .intro-controls
   .c-signal .brand[data-brand="yc"]:hover .yc-lambda,
   .c-signal .brand[data-brand="yc"]:hover .brand-fx i:nth-child(2),
   .c-signal .brand[data-brand="yc"]:hover .wordmark-letters path,
-  .c-signal .brand[data-brand="speck"]:hover::before,
-  .c-signal .brand[data-brand="speck"]:hover::after,
-  .c-signal .brand[data-brand="speck"]:hover .brand-mark,
-  .c-signal .brand[data-brand="speck"]:hover .speck-fx i,
-  .c-signal .brand[data-brand="speck"]:hover .speck-fx i:nth-child(3),
-  .c-signal .brand[data-brand="speck"]:hover .speck-fx svg,
+  .c-signal .brand[data-brand="speck"]:hover .speck-rec,
+  .c-signal .brand[data-brand="speck"]:hover .speck-wave,
+  .c-signal .brand[data-brand="speck"]:hover .speck-wave i,
+  .c-signal .brand[data-brand="speck"]:hover .speck-job,
+  .c-signal .brand[data-brand="speck"]:hover .speck-job rect,
   .c-signal .brand[data-brand="speck"]:hover .wordmark-letters,
   .c-signal .brand[data-brand="anduril"]:hover::before,
   .c-signal .brand[data-brand="anduril"]:hover::after,

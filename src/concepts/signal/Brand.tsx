@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { BRAND_MARKS, type BrandName } from "../../shared/brands";
 
 export function BrandMark({ name }: { name: BrandName }) {
@@ -51,20 +51,32 @@ export function TextLink({ children, href }: { children: ReactNode; href: string
   );
 }
 
-/** Speck's logo tile, with the loose pieces its entrance and hover use: two rings, a comet
- *  and a "done" badge (styles.css, "Speck"). They are not rendered at any other time. */
+/** Speck's logo tile, with the loose pieces its entrance and hover use to play out a sales
+ *  call and what follows it: a recording light, a voice (thirteen bars), and three jobs
+ *  done afterwards, drawn as small cards: an email, a calendar entry and a note
+ *  (styles.css, "Speck"). They are not rendered at any other time. */
 export function SpeckMark() {
+  const jobs = [
+    "M2.4 3.6h7.2v5.2H2.4zM2.6 3.9 6 6.7l3.4-2.8",
+    "M2.4 3.2h7.2v6H2.4zM2.4 5.2h7.2M4.3 2.2v1.8M7.7 2.2v1.8",
+    "M3 3.6h6M3 6h6M3 8.4h3.6",
+  ];
   return (
     <>
       <BrandMark name="speck" />
       <span aria-hidden="true" className="speck-fx">
-        <i />
-        <i />
-        <i />
-        <svg viewBox="0 0 12 12">
-          <circle cx="6" cy="6" r="6" />
-          <path d="M3.3 6.3l1.9 1.9 3.6-4.1" />
-        </svg>
+        <i className="speck-rec" />
+        <span className="speck-wave">
+          {Array.from({ length: 13 }, (_, index) => (
+            <i key={index} style={{ "--n": index } as CSSProperties} />
+          ))}
+        </span>
+        {jobs.map((job, index) => (
+          <svg className="speck-job" key={index} style={{ "--n": index } as CSSProperties} viewBox="0 0 12 12">
+            <rect height="11" rx="2.4" width="11" x="0.5" y="0.5" />
+            <path d={job} />
+          </svg>
+        ))}
       </span>
     </>
   );
