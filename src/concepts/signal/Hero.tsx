@@ -116,7 +116,7 @@ export function Hero({ aside = "badge", photo = "dither" }: { aside?: "badge" | 
             <BrandLink href="https://www.ycombinator.com" mark="yc">
               Y Combinator
             </BrandLink>
-            {" in W24. We built sales automation for revenue teams. It listened in on every call and did the work around it, from the prep beforehand to the follow-up after. It was "}
+            {" in W24. We built sales automation that pulled a team's data together from every tool they used, then proactively acted on their behalf. We were "}
             <mark className="mark">
               <MarkInk />
               acquired in January 2026
