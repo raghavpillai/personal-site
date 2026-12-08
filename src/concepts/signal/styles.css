@@ -187,6 +187,34 @@
   -webkit-mask-image: linear-gradient(#000 55%, transparent);
   mask-image: linear-gradient(#000 55%, transparent);
 }
+/* The Golden Gate Bridge in one-bit dots, tucked into the page's bottom right corner
+   behind the footer. It is footer-sized: its top is level with the top of the footer's
+   links. It is at half strength in the corner and fades in every direction, so it is gone
+   along its top and left edges. A dithered picture cannot be scaled without smearing its
+   dots, so there is one picture per screen density, each with one dot per device pixel
+   (scripts/make-footer-bridge.py). */
+.c-signal .vista {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -2;
+  width: min(252px, 100%);
+  height: 108px;
+  pointer-events: none;
+  background: url("/assets/footer-bridge-2x.png") right bottom / 252px 108px no-repeat;
+  background-image: image-set(
+    url("/assets/footer-bridge-1x.png") 1x,
+    url("/assets/footer-bridge-2x.png") 2x,
+    url("/assets/footer-bridge-3x.png") 3x
+  );
+  image-rendering: pixelated;
+  -webkit-mask-image: radial-gradient(farthest-side at 100% 100%, rgb(0 0 0 / 0.5), transparent);
+  mask-image: radial-gradient(farthest-side at 100% 100%, rgb(0 0 0 / 0.5), transparent);
+}
+/* Black dots on the light page, white on the dark one. */
+.dark .c-signal .vista {
+  filter: invert(1);
+}
 /* The dot grid (see SignalField.tsx), strongest at the top of the viewport. */
 .c-signal .signal-field {
   position: fixed;
@@ -358,9 +386,11 @@ html:not(.dark) .c-signal .theme-moon {
   /* One geometry for every chip. The line is 1.42em tall and the logo 1em, so the logo
      has the same 0.21em of air above, below and to its left. */
   padding: 0 0.5em 0 0.21em;
-  /* clip, not hidden: a hidden inline-block sits on its bottom edge instead of the
-     text's baseline. */
-  overflow: clip;
+  /* The chip clips what moves inside it (a comet, a glint) with paint containment, not
+     with overflow. A hidden inline-block sits on its bottom edge instead of the text's
+     baseline, and Safari does the same for overflow: clip, which left these chips 5px
+     above the line there. */
+  contain: paint;
   border-radius: 6px;
   font-size: 0.9em;
   line-height: 1.42;
@@ -413,93 +443,418 @@ html:not(.dark) .c-signal .theme-moon {
   transition: left 0.7s cubic-bezier(0.3, 0.1, 0.3, 1);
 }
 
-/* Amazon: no chip, just the smile under the name, which widens on hover. With no
-   surface there is nothing to pad, so it takes exactly the room of its logo and name. */
+/* Amazon: no chip and no logo tile, since the name is the logo. With no surface there is
+   nothing to pad, so it takes exactly the room of its name. */
 .c-signal .brand[data-brand="amazon"] {
   margin-inline: 0;
   padding-inline: 0;
+  contain: none;
+}
+/* A company's name drawn as its wordmark (Wordmark.tsx). The box is exactly the letters,
+   and holds no line of text, so its bottom edge sits on the baseline of the words around it. */
+.c-signal .wordmark {
+  position: relative;
+  display: inline-block;
+}
+.c-signal .wordmark-letters {
+  display: block;
+  width: calc(var(--tall) * var(--wide));
+  height: var(--tall);
   overflow: visible;
+  fill: currentColor;
 }
-/* The smile is a layer of its own under the name (the logo is 1.36em of the chip's width),
-   so it can be drawn from left to right when the chip arrives. */
-.c-signal .brand[data-brand="amazon"]::after {
-  --name: calc(100% - 1.36em);
-  content: "";
+/* "amazon" is all small letters, so it is set a little taller than the small letters of
+   the text beside it. Its smile hangs below in the logo's own proportions: it starts under
+   the first a and ends under the z. */
+.c-signal .wordmark-amazon {
+  --tall: 0.66em;
+  --wide: 5.631;
+}
+.c-signal .wordmark-smile {
   position: absolute;
-  right: calc(var(--name) * 0.06);
-  bottom: -0.1em;
-  left: calc(1.36em + var(--name) * 0.06);
-  height: 0.44em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 9' fill='none' stroke='%23ff9900' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 2.2C18 8.6 40 8.6 56 3.2'/%3E%3Cpath d='M50.5 1.8 57 2.8 53.8 7.6'/%3E%3C/svg%3E")
-    no-repeat center bottom / contain;
-  transition:
-    left 0.3s var(--ease),
-    right 0.3s var(--ease),
-    height 0.3s var(--ease);
+  top: 105.07%;
+  left: 11.13%;
+  width: 56.61%;
+  overflow: visible;
+  fill: #ff6201;
 }
-.c-signal .brand[data-brand="amazon"]:hover::after {
-  right: 0;
-  left: 1.36em;
-  height: 0.5em;
+/* "Lab126" beside it is lighter than the wordmark, as it is in the lab's own logo. It is
+   a box so that it can arrive on its own. */
+.c-signal .brand[data-brand="amazon"] .brand-name {
+  font-weight: 500;
+}
+.c-signal .brand-tail {
+  display: inline-block;
+}
+/* On hover the letters hop in turn, a to z, and the smile is drawn again underneath. A
+   letter is moved in the logo's own units (it is 71 tall), not in pixels. */
+.c-signal .brand[data-brand="amazon"]:hover .wordmark-letters path {
+  animation: signal-amazon-hop 0.4s var(--ease) calc(var(--n) * 45ms);
+}
+.c-signal .brand[data-brand="amazon"]:hover .wordmark-smile {
+  animation: signal-in-amazon-line 0.5s cubic-bezier(0.5, 0, 0.2, 1) 0.1s backwards;
+}
+@keyframes signal-amazon-hop {
+  40% {
+    transform: translateY(-12px);
+  }
 }
 
-/* Anduril: stark. A black plate, the name in spaced capitals, and a glint that sweeps
-   across on hover. */
+/* Anduril: stark. A black plate in either theme, the logo and the wordmark. The logo has a
+   second self: the Wisp, the infrared sensor I worked on there (Wisp.tsx). Whatever the
+   sensor finds shows first as a wireframe in the yellow-green Anduril uses, then fills and
+   cools to white. On hover the logo goes to wireframe and a scan line turns it into the
+   Wisp; its head turns once round and a scan runs out of it along the plate, over a
+   moment of sensor feed, finding each letter in turn; then the line turns it back. */
 .c-signal .brand[data-brand="anduril"] {
+  --plate: #111214;
+  --volt: #dff140;
+  --cool: #f1f2f3;
   border-radius: 3px;
-  background: var(--ink);
+  background: var(--plate);
+  /* A hairline, so the plate still has an edge on the dark page. */
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
 }
 .c-signal .brand[data-brand="anduril"] .brand-name {
   position: relative;
-  /* Smaller capitals sit low in the line; lift them back to its middle. */
-  top: -0.09em;
-  /* Take back most of the spacing that follows the last letter. */
-  margin-right: -0.08em;
-  color: var(--bg);
-  font-size: 0.8em;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  /* Capitals alone sit low in the plate; lift them back to its middle. */
+  top: -0.05em;
+  color: var(--cool);
 }
-.c-signal .brand[data-brand="anduril"] .brand-mark {
-  border-radius: 2px;
+.c-signal .wordmark-anduril {
+  --tall: 0.62em;
+  --wide: 6.006;
+}
+/* An outline to be a wireframe with. It has no colour or width until something is found. */
+.c-signal .wordmark-anduril path {
+  stroke: transparent;
+  stroke-width: 0;
+}
+.c-signal .wisp-logo path {
+  stroke: transparent;
+  stroke-width: 0.7px;
+  vector-effect: non-scaling-stroke;
+}
+/* The sensor feed, over the plate to the right of the tile and under the name: scan
+   lines, range ticks along the foot (every fifth one taller), and a pip over each letter
+   (placed by hand: the letters are not evenly spaced). It shows only while a scan runs. */
+.c-signal .brand[data-brand="anduril"]::before {
+  --pip: radial-gradient(circle, var(--volt) 0 0.7px, transparent 1.1px);
+  content: "";
+  position: absolute;
+  inset: 0 0 0 1.42em;
+  background:
+    var(--pip) calc(0.45em - 1.5px) 0.11em / 3px 3px,
+    var(--pip) calc(1.08em - 1.5px) 0.11em / 3px 3px,
+    var(--pip) calc(1.71em - 1.5px) 0.11em / 3px 3px,
+    var(--pip) calc(2.31em - 1.5px) 0.11em / 3px 3px,
+    var(--pip) calc(2.91em - 1.5px) 0.11em / 3px 3px,
+    var(--pip) calc(3.28em - 1.5px) 0.11em / 3px 3px,
+    var(--pip) calc(3.65em - 1.5px) 0.11em / 3px 3px,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--volt) 75%, transparent) 0 1px, transparent 1px 1.5em)
+      0 100% / 100% 4px,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--volt) 45%, transparent) 0 1px, transparent 1px 0.3em)
+      0 100% / 100% 2px,
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--volt) 10%, transparent) 0 1px, transparent 1px 3px);
+  background-repeat: no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+/* The two pictures share the tile. Which one shows, and how much of it, is a clip: the
+   scan line is the edge between them, with the logo above it and the Wisp below. */
+.c-signal .wisp {
+  position: relative;
+  border-radius: 0;
   box-shadow: none;
 }
+/* Other chips tip their logo on hover. A sensor on its mast stays upright. */
+.c-signal .brand[data-brand="anduril"]:hover .wisp {
+  transform: none;
+}
+.c-signal .wisp svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.c-signal .wisp-unit {
+  clip-path: inset(100% 0 0 0);
+}
+.c-signal .wisp-logo {
+  fill: var(--cool);
+}
+.c-signal .wisp-line {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 1.5px;
+  margin-top: -1px;
+  background: var(--volt);
+  box-shadow: 0 0 4px var(--volt);
+  opacity: 0;
+}
+.c-signal .wisp-body {
+  fill: #eceef0;
+}
+.c-signal .wisp-collar {
+  fill: #8b8f96;
+}
+/* The window turns about its own middle. It is moved in the drawing's units (the head is
+   13.6 across), not in pixels. */
+.c-signal .wisp-window {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.c-signal .wisp-window rect {
+  fill: var(--plate);
+}
+.c-signal .wisp-window path {
+  fill: none;
+  stroke: #666a72;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+/* The scan: a soft band with a bright leading edge. It waits off the plate's left end. */
 .c-signal .brand[data-brand="anduril"]::after {
   content: "";
   position: absolute;
   top: 0;
+  right: 100%;
   bottom: 0;
-  left: -40%;
-  width: 34%;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--bg) 34%, transparent), transparent);
+  width: 2.4em;
+  /* A second, fainter edge follows the first, like an echo. */
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--volt) 12%, transparent) 50%,
+    color-mix(in srgb, var(--volt) 20%, transparent) 70%,
+    color-mix(in srgb, var(--volt) 70%, transparent) 72%,
+    color-mix(in srgb, var(--volt) 20%, transparent) 75%,
+    color-mix(in srgb, var(--volt) 55%, transparent) 95%,
+    #fbffd6 100%
+  );
+  pointer-events: none;
+}
+/* The hover, on one 1.45s clock: logo to Wisp (0 to 0.2s), the turn and the scan (0.2s to
+   1.05s), Wisp back to logo (1.13s to 1.36s). */
+.c-signal .brand[data-brand="anduril"]:hover .wisp-logo {
+  animation: signal-anduril-logo-away 1.45s linear;
+}
+.c-signal .brand[data-brand="anduril"]:hover .wisp-unit {
+  animation: signal-anduril-unit-out 1.45s linear;
+}
+.c-signal .brand[data-brand="anduril"]:hover .wisp-line {
+  animation: signal-anduril-line-trip 1.45s linear;
+}
+.c-signal .brand[data-brand="anduril"]:hover .wisp-window {
+  animation: signal-wisp-turn 0.8s linear 0.2s;
+}
+.c-signal .brand[data-brand="anduril"]:hover .wisp-window rect {
+  animation: signal-wisp-eye 0.9s linear 0.2s;
 }
 .c-signal .brand[data-brand="anduril"]:hover::after {
-  left: 110%;
-  transition: left 0.6s ease-out;
+  animation: signal-anduril-sweep 0.7s cubic-bezier(0.4, 0, 0.3, 1) 0.32s forwards;
+}
+.c-signal .brand[data-brand="anduril"]:hover::before {
+  animation: signal-anduril-feed 0.95s linear 0.3s;
+}
+.c-signal .brand[data-brand="anduril"]:hover .wordmark-letters path {
+  animation: signal-anduril-found-again 0.6s linear calc(0.36s + var(--n) * 50ms);
+}
+/* From the first instant the logo is a wireframe, and it is one again as it comes back. */
+.c-signal .brand[data-brand="anduril"]:hover .wisp-logo path {
+  animation: signal-anduril-solidify 0.42s linear 1.1s backwards;
+}
+@keyframes signal-anduril-logo-away {
+  0%,
+  94%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+  14%,
+  78% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes signal-anduril-unit-out {
+  0%,
+  94%,
+  100% {
+    clip-path: inset(100% 0 0 0);
+  }
+  14%,
+  78% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* Up the tile, a wait at the top out of sight, and back down. */
+@keyframes signal-anduril-line-trip {
+  0% {
+    top: 100%;
+    opacity: 1;
+  }
+  14% {
+    top: 0;
+    opacity: 1;
+  }
+  16%,
+  76% {
+    top: 0;
+    opacity: 0;
+  }
+  78% {
+    top: 0;
+    opacity: 1;
+  }
+  94% {
+    top: 100%;
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+/* It starts just past the tile (the plate's first 1.42em) and leaves by the right end. */
+@keyframes signal-anduril-sweep {
+  from {
+    right: calc(100% - 1.42em);
+  }
+  to {
+    right: -2.4em;
+  }
+}
+/* One turn, seen from the front: the window slides to the right edge of the head and
+   thins to nothing, is out of sight for the back half, and returns from the left. */
+@keyframes signal-wisp-turn {
+  0% {
+    transform: translateX(0) scaleX(1);
+    animation-timing-function: ease-in;
+  }
+  12.5% {
+    transform: translateX(3.7px) scaleX(0.72);
+  }
+  22% {
+    transform: translateX(5px) scaleX(0.2);
+  }
+  25% {
+    transform: translateX(5.1px) scaleX(0);
+  }
+  75% {
+    transform: translateX(-5.1px) scaleX(0);
+  }
+  78% {
+    transform: translateX(-5px) scaleX(0.2);
+  }
+  87.5% {
+    transform: translateX(-3.7px) scaleX(0.72);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: translateX(0) scaleX(1);
+  }
+}
+/* The window is lit while the sensor looks. */
+@keyframes signal-wisp-eye {
+  12%,
+  82% {
+    fill: var(--volt);
+  }
+}
+@keyframes signal-anduril-feed {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  62% {
+    opacity: 1;
+  }
+}
+/* A letter when the scan reaches it: an outline, then filled, then cooling to white. */
+@keyframes signal-anduril-found {
+  0%,
+  30% {
+    fill: transparent;
+    stroke: var(--volt);
+    stroke-width: 4px;
+  }
+  46% {
+    fill: var(--volt);
+    stroke: var(--volt);
+    stroke-width: 4px;
+  }
+  100% {
+    stroke: transparent;
+    stroke-width: 0;
+  }
+}
+/* The same for a letter that is already there. */
+@keyframes signal-anduril-found-again {
+  12%,
+  34% {
+    fill: transparent;
+    stroke: var(--volt);
+    stroke-width: 4px;
+  }
+  48% {
+    fill: var(--volt);
+    stroke: var(--volt);
+    stroke-width: 4px;
+  }
+  100% {
+    stroke: transparent;
+    stroke-width: 0;
+  }
+}
+/* And for the logo: a wireframe, then filled, then cooling. */
+@keyframes signal-anduril-solidify {
+  0%,
+  40% {
+    fill: transparent;
+    stroke: var(--volt);
+  }
+  60% {
+    fill: var(--volt);
+    stroke: var(--volt);
+  }
+  100% {
+    stroke: transparent;
+  }
 }
 
-/* Speck: its navy, scattered with specks that drift on hover. */
+/* Speck: the painted sky from its own site, with the clouds as a layer of their own (cut
+   out of that painting) so they can drift, and its name in the font the site uses. Speck
+   pulled a team's data together from every tool they used and then acted for them, and
+   the hover plays that out: specks in the colours of those tools spiral into the logo,
+   which spins once; the clouds drift; the name falls apart into dots and condenses
+   again; a comet runs under it, and a "done" badge pops on the corner. */
 .c-signal .brand[data-brand="speck"] {
   --plate:
-    radial-gradient(rgb(255 255 255 / 0.5) 0.6px, transparent 1.1px) 0 0 / 9px 7px,
-    radial-gradient(rgb(255 255 255 / 0.28) 0.5px, transparent 1px) 4px 3px / 11px 9px,
-    linear-gradient(120deg, #0a1c4e, #1d43b4);
-  /* The loose specks that gather when the chip arrives. */
+    url("/assets/brands/speck-clouds.webp") 42% 100% / auto 170% no-repeat,
+    linear-gradient(#1b70b0, #29b0ce);
+  /* The loose specks' colour once they have joined, and the dots the name is made of. */
   --speck: #2a4fc4;
+  --dots: radial-gradient(circle, #000 0.85px, transparent 1.15px);
   background: var(--plate);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
   transition:
     transform 0.25s var(--ease),
-    background-position 0.9s ease-out;
+    background-position 1.6s cubic-bezier(0.2, 0.6, 0.2, 1);
 }
+/* The loose pieces fly in from outside the plate, so it stops clipping while hovered. */
 .c-signal .brand[data-brand="speck"]:hover {
+  contain: none;
+  isolation: isolate;
   background-position:
-    9px -7px,
-    -7px 12px,
+    58% 100%,
     0 0;
 }
+/* White on sky and cloud alike, so the letters carry a little of the sky's shadow. */
 .c-signal .brand[data-brand="speck"] .brand-name {
   color: #fff;
+  filter: drop-shadow(0 0.5px 1.2px rgb(8 52 104 / 0.75));
 }
 .dark .c-signal .brand[data-brand="speck"] {
   --speck: #b7c6ff;
@@ -507,23 +862,480 @@ html:not(.dark) .c-signal .theme-moon {
 .c-signal .brand[data-brand="speck"] .brand-mark {
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
 }
-
-/* Y Combinator: the orange bar and black type of its Hacker News header. */
-.c-signal .brand[data-brand="yc"] {
-  border-radius: 3px;
-  background: #ff6600;
+.c-signal .wordmark-speck {
+  --tall: 0.7em;
+  --wide: 4;
 }
+.c-signal .speck-fx {
+  display: none;
+}
+/* The loose pieces, as they are whenever they are on stage (hover, or the entrance). Two
+   swarms of specks are each the shadows of one dot at the logo's middle. */
+.c-signal .brand[data-brand="speck"]:hover::before,
+.c-signal .brand[data-brand="speck"]:hover::after,
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"]::before,
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.71em;
+  width: 2px;
+  height: 2px;
+  margin: -1px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.c-signal .brand[data-brand="speck"]:hover .speck-fx,
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+}
+/* Two rings spread from the logo when the specks meet. */
+.c-signal .speck-fx i {
+  position: absolute;
+  top: 50%;
+  left: 0.71em;
+  width: 1em;
+  height: 1em;
+  margin: -0.5em;
+  border: 1px solid var(--speck);
+  border-radius: 50%;
+  opacity: 0;
+}
+/* The comet is a streak along the foot of the plate, under the name. */
+.c-signal .speck-fx i:nth-child(3) {
+  top: auto;
+  bottom: 0.14em;
+  left: 1.3em;
+  width: 1em;
+  height: 1.5px;
+  margin: 0;
+  border: 0;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, #fff);
+  transform-origin: 100% 50%;
+}
+/* The badge sits on the plate's top right corner. */
+.c-signal .speck-fx svg {
+  position: absolute;
+  top: -0.36em;
+  right: -0.36em;
+  width: 0.78em;
+  height: 0.78em;
+  overflow: visible;
+  opacity: 0;
+}
+.c-signal .speck-fx circle {
+  fill: #37d39b;
+  stroke: var(--bg);
+  stroke-width: 1.2;
+}
+.c-signal .speck-fx path {
+  fill: none;
+  stroke: #062b1e;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The hover, on one clock of about 1.4s. The logo is turned by the animation alone, so
+   the tilt other chips give their logo is switched off. */
+.c-signal .brand[data-brand="speck"]:hover .brand-mark {
+  transform: none;
+  animation: signal-speck-spin 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.c-signal .brand[data-brand="speck"]:hover::before {
+  animation:
+    signal-speck-gather 0.5s cubic-bezier(0.45, 0, 0.8, 0.45) both,
+    signal-in-gone 0.08s linear 0.48s forwards;
+}
+.c-signal .brand[data-brand="speck"]:hover::after {
+  animation:
+    signal-speck-gather-back 0.46s cubic-bezier(0.45, 0, 0.8, 0.45) 0.05s both,
+    signal-in-gone 0.08s linear 0.47s forwards;
+}
+.c-signal .brand[data-brand="speck"]:hover .speck-fx i {
+  animation: signal-speck-ring 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) 0.46s both;
+}
+.c-signal .brand[data-brand="speck"]:hover .speck-fx i:nth-child(2) {
+  animation-delay: 0.58s;
+}
+.c-signal .brand[data-brand="speck"]:hover .speck-fx i:nth-child(3) {
+  animation: signal-speck-comet 0.4s cubic-bezier(0.5, 0, 0.2, 1) 0.74s both;
+}
+.c-signal .brand[data-brand="speck"]:hover .speck-fx svg {
+  animation: signal-speck-done 0.6s linear 1.06s both;
+}
+.c-signal .brand[data-brand="speck"]:hover .wordmark-letters {
+  animation: signal-speck-condense 0.6s cubic-bezier(0.3, 0, 0.2, 1) 0.12s backwards;
+}
+@keyframes signal-speck-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Each speck closes on the dot while the whole swarm turns, so they come in on spirals.
+   They start in the colours of the tools the data came from and end as one colour. */
+@keyframes signal-speck-gather {
+  from {
+    transform: rotate(-150deg);
+    box-shadow:
+      -2.1em -1em 0 0.6px #ff7a59,
+      0.9em -1.6em 0 0.2px #00a1e0,
+      3.3em -1.1em 0 0.8px #ea4335,
+      5em 0.3em 0 0.3px #34a853,
+      3.4em 1.5em 0 0.6px #fbbc05,
+      1em 1.7em 0 0.9px #b36bd4,
+      -1.7em 1.1em 0 0.2px #0a66c2,
+      -3em 0.1em 0 0.5px #ff7a59;
+  }
+  to {
+    transform: none;
+    box-shadow:
+      0 0 0 0.6px var(--speck),
+      0 0 0 0.2px var(--speck),
+      0 0 0 0.8px var(--speck),
+      0 0 0 0.3px var(--speck),
+      0 0 0 0.6px var(--speck),
+      0 0 0 0.9px var(--speck),
+      0 0 0 0.2px var(--speck),
+      0 0 0 0.5px var(--speck);
+  }
+}
+/* The second swarm turns the other way. */
+@keyframes signal-speck-gather-back {
+  from {
+    transform: rotate(130deg);
+    box-shadow:
+      -1.2em -1.5em 0 0.4px #fbbc05,
+      2.2em -1.4em 0 0.7px #b36bd4,
+      4.3em -0.4em 0 0.3px #00a1e0,
+      4.2em 1.2em 0 0.5px #ea4335,
+      1.9em 1.9em 0 0.3px #34a853,
+      -2.6em 0.9em 0 0.7px #0a66c2;
+  }
+  to {
+    transform: none;
+    box-shadow:
+      0 0 0 0.4px var(--speck),
+      0 0 0 0.7px var(--speck),
+      0 0 0 0.3px var(--speck),
+      0 0 0 0.5px var(--speck),
+      0 0 0 0.3px var(--speck),
+      0 0 0 0.7px var(--speck);
+  }
+}
+@keyframes signal-speck-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  8% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+@keyframes signal-speck-comet {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.2);
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(2.9em) scaleX(1);
+  }
+}
+@keyframes signal-speck-done {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+    animation-timing-function: cubic-bezier(0.34, 1.7, 0.64, 1);
+  }
+  30%,
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+/* The name seen through a grid of dots. Far apart they are loose specks; drawn together
+   until they touch, they are the solid letters. */
+@keyframes signal-speck-condense {
+  from {
+    -webkit-mask: var(--dots) 50% 50% / 7px 7px;
+    mask: var(--dots) 50% 50% / 7px 7px;
+  }
+  to {
+    -webkit-mask: var(--dots) 50% 50% / 1.2px 1.2px;
+    mask: var(--dots) 50% 50% / 1.2px 1.2px;
+  }
+}
+
+/* Y Combinator: the orange bar of its Hacker News header, with the Y in its square and
+   "Combinator" in the logo's own letters. On hover the chip is upvoted: it dips and hops,
+   an arrow and a "+1" fly off above it, the Y flips over into a lambda and back, a flash
+   runs along the bar a square at a time, and the letters hop after it. */
+.c-signal .brand[data-brand="yc"] {
+  --orange: #ff6600;
+  border-radius: 3px;
+  background: var(--orange);
+}
+/* The arrow and the "+1" leave the bar, so it stops clipping while hovered. */
 .c-signal .brand[data-brand="yc"]:hover {
+  contain: none;
+  isolation: isolate;
   background: #ff7a1f;
+  animation: signal-yc-hop 0.5s linear;
 }
 .c-signal .brand[data-brand="yc"] .brand-name {
   color: #000;
-  font-weight: 700;
-  letter-spacing: -0.01em;
 }
-.c-signal .brand[data-brand="yc"] .brand-mark {
+.c-signal .wordmark-yc {
+  --tall: 0.72em;
+  --wide: 7.363;
+}
+.c-signal .wordmark-yc path {
+  fill-rule: evenodd;
+}
+/* The tile is the bar's orange with a white edge, as it is on Hacker News. */
+.c-signal .yc-tile {
   border-radius: 1px;
   box-shadow: 0 0 0 1px #fff;
+}
+.c-signal .brand[data-brand="yc"]:hover .yc-tile {
+  transform: none;
+}
+.c-signal .yc-tile svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.c-signal .yc-tile rect {
+  fill: var(--orange);
+}
+/* The Y and the lambda each flip about their own middle. */
+.c-signal .yc-y,
+.c-signal .yc-lambda {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.c-signal .yc-y {
+  fill: #fff;
+}
+.c-signal .yc-lambda {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 30;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.c-signal .yc-fx {
+  display: none;
+}
+.c-signal .brand[data-brand="yc"]:hover .yc-fx,
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .yc-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+}
+/* The upvote arrow, over the tile. */
+.c-signal .yc-fx i {
+  position: absolute;
+  top: 50%;
+  left: 0.71em;
+  width: 0.7em;
+  height: 0.6em;
+  margin: -0.32em 0 0 -0.35em;
+  background: #828282;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  opacity: 0;
+}
+/* The "+1", drawn in strokes, above the tile. */
+.c-signal .yc-fx svg {
+  position: absolute;
+  top: -0.5em;
+  left: 0.95em;
+  width: 1em;
+  height: 0.55em;
+  overflow: visible;
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+/* The flash that runs along the bar is the second spare layer: one square of the four the
+   bar is made of to the right of the tile. */
+.c-signal .brand[data-brand="yc"]:hover .brand-fx,
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.c-signal .brand[data-brand="yc"] .brand-fx i {
+  display: none;
+}
+.c-signal .brand[data-brand="yc"] .brand-fx i:nth-child(2) {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1.42em;
+  display: block;
+  width: calc((100% - 1.42em) / 4);
+  background: #fff;
+  opacity: 0;
+}
+/* The hover, on one clock of about 1.1s. */
+.c-signal .brand[data-brand="yc"]:hover .yc-fx i {
+  top: 0;
+  animation: signal-yc-upvote 0.6s linear 0.08s both;
+}
+.c-signal .brand[data-brand="yc"]:hover .yc-fx svg {
+  animation: signal-yc-plus 0.7s ease-out 0.2s both;
+}
+.c-signal .brand[data-brand="yc"]:hover .yc-y {
+  animation: signal-yc-y-turn 0.7s linear 0.1s;
+}
+.c-signal .brand[data-brand="yc"]:hover .yc-lambda {
+  animation: signal-yc-lambda-turn 0.7s linear 0.1s;
+}
+.c-signal .brand[data-brand="yc"]:hover .brand-fx i:nth-child(2) {
+  animation:
+    signal-yc-step 0.4s steps(4, end) 0.3s both,
+    signal-yc-flash 0.1s linear 0.3s 4;
+}
+.c-signal .brand[data-brand="yc"]:hover .wordmark-letters path {
+  animation: signal-yc-letter-hop 0.36s var(--ease) calc(0.34s + var(--n) * 36ms);
+}
+/* Pressed, then up. */
+@keyframes signal-yc-hop {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: translateY(1px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+  100% {
+    transform: translateY(-1px);
+  }
+}
+/* A small arrow leaves the top of the bar, turning from grey to orange as it goes. */
+@keyframes signal-yc-upvote {
+  0% {
+    opacity: 0;
+    transform: translateY(0.2em) scale(0.6);
+    background: #828282;
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-0.2em) scale(0.8);
+    background: var(--orange);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1.5em) scale(0.9);
+    background: var(--orange);
+  }
+}
+@keyframes signal-yc-plus {
+  0% {
+    opacity: 0;
+    transform: translateY(0.3em);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.9em);
+  }
+}
+/* Turned upside down, a Y is a lambda: each is squeezed flat and the other opens out. */
+@keyframes signal-yc-y-turn {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  22% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+  23%,
+  77% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  78% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+}
+@keyframes signal-yc-lambda-turn {
+  0%,
+  22%,
+  78%,
+  100% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  23% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+  45%,
+  55% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  77% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+}
+/* The flash stands on each of the four squares in turn, and fades on each. */
+@keyframes signal-yc-step {
+  from {
+    left: 1.42em;
+  }
+  to {
+    left: 100%;
+  }
+}
+@keyframes signal-yc-flash {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* A letter is moved in the logo's units (a tall one is 160 high), not in pixels. */
+@keyframes signal-yc-letter-hop {
+  40% {
+    transform: translateY(-26px);
+  }
 }
 .c-signal .peek {
   display: inline;
@@ -635,75 +1447,217 @@ html:not(.dark) .c-signal .theme-moon {
   white-space: nowrap;
 }
 
-/* The Zealot chip: terminal output in a scan-lined chip, with a block cursor. */
+/* The Zealot chip: a terminal as a jewel. A plate of dark glass, lit from below in the
+   signal colour and textured with scan lines and a faint grid of dots. Round its edge runs
+   a hairline with two lights chasing each other, and every few seconds a holographic sheen
+   crosses it. On it: Zealot's ">_" mark, the name in neon, and a block cursor, inside four
+   targeting corners. On hover (and when it arrives) the name is decrypted, and for as long
+   as that takes the letters burn white, a scan runs down the plate, the sheen crosses, the
+   corners spring out and back, and the glow swells; when the last letter locks it all
+   cools again. The plate is dark in both themes, so the neon is the same in both too. */
+@property --cyber-spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
 .c-signal .cyber {
+  --neon: #4ff28f;
+  --neon-glow: color-mix(in srgb, var(--neon) 55%, transparent);
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  gap: 0.18em;
-  margin-inline: 0.08em;
-  padding: 0.04em 0.42em 0.06em;
+  gap: 0.2em;
+  margin-inline: 0.16em;
+  padding: 0.04em 0.46em 0.06em 0.42em;
   border-radius: 5px;
-  background:
-    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.045) 0 1px, transparent 1px 3px),
-    color-mix(in srgb, var(--signal) 9%, transparent);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--signal) 28%, transparent),
-    0 0 14px -4px var(--signal-glow);
-  color: var(--signal);
+    0 0 12px -3px var(--neon-glow),
+    0 0 26px -10px var(--neon-glow);
+  color: var(--neon);
   font-family: var(--font-mono);
   font-size: 0.88em;
   font-weight: 600;
   line-height: 1.35;
+  text-shadow: 0 0 7px var(--neon-glow);
   white-space: nowrap;
   vertical-align: 0.03em;
   cursor: default;
+  transition: box-shadow 0.8s ease-out;
 }
-.dark .c-signal .cyber {
-  background:
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 3px),
-    color-mix(in srgb, var(--signal) 8%, #000);
-  text-shadow: 0 0 8px var(--signal-glow);
+/* The neon is the page's signal colour made bright, whichever palette is in use. */
+@supports (color: oklch(from red l c h)) {
+  .c-signal .cyber {
+    --neon: oklch(from var(--signal) 0.87 0.19 h);
+  }
 }
-/* Corner ticks, like a targeting reticle. */
-.c-signal .cyber::before,
-.c-signal .cyber::after {
-  content: "";
+.c-signal .cyber[data-decrypting] {
+  box-shadow:
+    0 0 14px -1px var(--neon-glow),
+    0 0 34px -4px var(--neon-glow);
+  transition-duration: 0.12s;
+}
+.c-signal .cyber-plate {
   position: absolute;
-  width: 5px;
-  height: 5px;
-  border: 0 solid var(--signal);
-  opacity: 0.75;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 100% at 50% 140%, color-mix(in srgb, var(--neon) 36%, transparent), transparent 64%),
+    radial-gradient(circle, color-mix(in srgb, var(--neon) 20%, transparent) 0.5px, transparent 0.9px) 0 0 / 4px 4px,
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #08190f, #020805);
 }
-.c-signal .cyber::before {
-  top: -2px;
-  left: -2px;
-  border-top-width: 1.5px;
-  border-left-width: 1.5px;
-  border-top-left-radius: 2px;
+.c-signal .cyber-plate i {
+  position: absolute;
+  inset: 0;
 }
-.c-signal .cyber::after {
-  right: -2px;
-  bottom: -2px;
-  border-right-width: 1.5px;
-  border-bottom-width: 1.5px;
-  border-bottom-right-radius: 2px;
+/* The edge: only the outermost pixel of this layer is kept, and its colours turn. */
+.c-signal .cyber-plate i:nth-child(1) {
+  --dim: color-mix(in srgb, var(--neon) 34%, transparent);
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--cyber-spin),
+    var(--dim) 0deg,
+    var(--dim) 110deg,
+    var(--neon) 165deg,
+    #fffbe0 180deg,
+    var(--dim) 186deg,
+    var(--dim) 290deg,
+    var(--neon) 345deg,
+    #fffbe0 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: signal-cyber-orbit 6s linear infinite;
+}
+/* The sheen: a band of pale colours, off to the left until it crosses. */
+.c-signal .cyber-plate i:nth-child(2) {
+  background: linear-gradient(
+      112deg,
+      transparent 40%,
+      rgb(90 255 230 / 0.3) 46%,
+      rgb(255 255 255 / 0.55) 50%,
+      rgb(205 160 255 / 0.3) 54%,
+      transparent 60%
+    )
+    100% 0 / 300% 100% no-repeat;
+  mix-blend-mode: screen;
+  animation: signal-cyber-sheen 7s ease-in-out 2.5s infinite;
+}
+/* The scan, above the plate until a decrypt sends it down. */
+.c-signal .cyber-plate i:nth-child(3) {
+  inset: auto 0 100%;
+  height: 45%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--neon) 30%, transparent) 85%, var(--neon));
+  opacity: 0.8;
+}
+.c-signal .cyber[data-decrypting] .cyber-plate i:nth-child(2) {
+  animation: signal-cyber-sheen-once 0.8s ease-in-out;
+}
+.c-signal .cyber[data-decrypting] .cyber-plate i:nth-child(3) {
+  animation: signal-cyber-scan 0.75s linear;
+}
+/* Zealot's mark, the prompt. */
+.c-signal .cyber-mark {
+  flex: none;
+  width: 0.82em;
+  height: 0.72em;
+  fill: var(--neon);
+  filter: drop-shadow(0 0 3px var(--neon-glow));
+}
+.c-signal .cyber-text {
+  transition: color 0.5s ease-out;
 }
 .c-signal .cyber[data-decrypting] .cyber-text {
+  color: #f3fff8;
   text-shadow:
-    -1px 0 rgb(255 0 80 / 0.45),
-    1px 0 rgb(0 200 255 / 0.45);
+    -1px 0 rgb(255 0 80 / 0.55),
+    1px 0 rgb(0 200 255 / 0.55),
+    0 0 9px var(--neon-glow);
+  transition-duration: 0.05s;
 }
 .c-signal .cyber-cursor {
   width: 0.55em;
   height: 1.05em;
-  background: var(--signal);
-  opacity: 0.85;
+  background: var(--neon);
+  box-shadow: 0 0 8px var(--neon-glow);
+  opacity: 0.9;
   animation: signal-blink 1.05s steps(1, end) infinite;
+}
+/* Four corners, like a targeting reticle: eight short strokes just outside the plate. */
+.c-signal .cyber-ticks {
+  --tick: 5px;
+  position: absolute;
+  inset: -3px;
+  background:
+    linear-gradient(var(--neon), var(--neon)) left top / var(--tick) 1.5px,
+    linear-gradient(var(--neon), var(--neon)) left top / 1.5px var(--tick),
+    linear-gradient(var(--neon), var(--neon)) right top / var(--tick) 1.5px,
+    linear-gradient(var(--neon), var(--neon)) right top / 1.5px var(--tick),
+    linear-gradient(var(--neon), var(--neon)) left bottom / var(--tick) 1.5px,
+    linear-gradient(var(--neon), var(--neon)) left bottom / 1.5px var(--tick),
+    linear-gradient(var(--neon), var(--neon)) right bottom / var(--tick) 1.5px,
+    linear-gradient(var(--neon), var(--neon)) right bottom / 1.5px var(--tick);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 2px var(--neon-glow));
+  pointer-events: none;
+}
+.c-signal .cyber[data-decrypting] .cyber-ticks {
+  animation: signal-cyber-lockon 0.9s cubic-bezier(0.3, 0, 0.2, 1);
 }
 @keyframes signal-blink {
   50% {
     opacity: 0;
+  }
+}
+@keyframes signal-cyber-orbit {
+  to {
+    --cyber-spin: 360deg;
+  }
+}
+/* It crosses in the first seventh of its time and waits out of sight for the rest. */
+@keyframes signal-cyber-sheen {
+  0% {
+    background-position: 100% 0;
+  }
+  14%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+@keyframes signal-cyber-sheen-once {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+@keyframes signal-cyber-scan {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(330%);
+  }
+}
+/* Out, hold while the letters turn, and snap back in as they lock. */
+@keyframes signal-cyber-lockon {
+  0%,
+  100% {
+    inset: -3px;
+  }
+  18%,
+  78% {
+    inset: -6px;
   }
 }
 
@@ -1427,8 +2381,15 @@ html.js .c-signal .section:not([data-revealed]) .reveal {
   display: flex;
   gap: 18px;
 }
+/* On a narrow window this line can lie over the bridge picture, so it carries a soft halo
+   of the page colour to stay readable over the dots. (The links above it do not: Safari
+   draws an underline's shadow in the wrong place.) */
 .c-signal .footer-time {
   color: var(--muted);
+  text-shadow:
+    0 0 2px var(--bg),
+    0 0 5px var(--bg),
+    0 0 9px var(--bg);
   font-family: var(--font-mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -1591,39 +2552,60 @@ html[data-intro="reveal"] .c-signal .word:has(> .brand[data-brand], > .cyber) {
   transition: opacity 1ms linear var(--at, 0ms);
 }
 
-/* Zealot: an empty field opens, the name is typed into it a character at a time behind the
-   cursor (CyberText is scrambling the letters meanwhile), the corner ticks close in, and
-   the chip flares once when the last letter locks. --n is the number of letters. */
+/* Zealot: the plate opens from the left in a flash of its own colour, its corners closing
+   in as it goes and the mark sliding into place. The name is typed a character
+   at a time behind the cursor while CyberText scrambles the letters (which is also what
+   sends the scan down and the sheen across), and the chip flares once when the last
+   letter locks. --n is the number of letters. */
 html[data-intro="reveal"] .c-signal .cyber {
   animation:
     signal-in-cyber-field 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) var(--at, 0ms) both,
-    signal-in-cyber-lock 0.7s ease-out calc(var(--at, 0ms) + 0.98s);
+    signal-in-cyber-lock 0.8s ease-out calc(var(--at, 0ms) + 0.98s);
 }
+html[data-intro="reveal"] .c-signal .cyber-plate {
+  animation: signal-in-cyber-boot 0.55s ease-out var(--at, 0ms) both;
+}
+html[data-intro="reveal"] .c-signal .cyber-mark {
+  animation: signal-in-cyber-mark 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--at, 0ms) + 0.08s) both;
+}
+/* The two stepped animations fill backwards only. The last step of steps(n, end) lands
+   exactly when the animation ends, and Safari can put a finished animation a hair short
+   of the end (progress 0.9999…, depending on the delay), which a forwards fill would then
+   hold one step early: the last letter clipped, under the cursor, until the intro is
+   over. Without a forwards fill the chip's resting style takes over at that moment, and
+   that is the fully typed state. */
 html[data-intro="reveal"] .c-signal .cyber-text {
-  animation: signal-in-cyber-text 0.42s steps(var(--n, 6), end) calc(var(--at, 0ms) + 0.22s) both;
+  animation: signal-in-cyber-text 0.42s steps(var(--n, 6), end) calc(var(--at, 0ms) + 0.22s) backwards;
 }
 /* The cursor has been blinking since the page loaded; it is held solid while it types and
    until the letters lock, then goes back to blinking. */
 html[data-intro="reveal"] .c-signal .cyber-cursor {
   animation:
     signal-blink 1.05s steps(1, end) infinite,
-    signal-in-cyber-cursor 0.42s steps(var(--n, 6), end) calc(var(--at, 0ms) + 0.22s) both,
+    signal-in-cyber-cursor 0.42s steps(var(--n, 6), end) calc(var(--at, 0ms) + 0.22s) backwards,
     signal-in-cyber-solid 1s linear var(--at, 0ms) backwards;
 }
-html[data-intro="reveal"] .c-signal .cyber::before {
-  animation: signal-in-cyber-tick 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--at, 0ms) + 0.04s) both;
-  --from: -7px;
-}
-html[data-intro="reveal"] .c-signal .cyber::after {
-  animation: signal-in-cyber-tick 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--at, 0ms) + 0.3s) both;
-  --from: 7px;
+/* The corners give way to the decrypt's own spring once that begins. */
+html[data-intro="reveal"] .c-signal .cyber:not([data-decrypting]) .cyber-ticks {
+  animation: signal-in-cyber-ticks 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) var(--at, 0ms) backwards;
 }
 @keyframes signal-in-cyber-field {
   from {
-    clip-path: inset(-12px 100% -12px -12px);
+    clip-path: inset(-14px 100% -14px -14px);
   }
   to {
-    clip-path: inset(-12px);
+    clip-path: inset(-14px);
+  }
+}
+@keyframes signal-in-cyber-boot {
+  from {
+    filter: brightness(4) saturate(1.6);
+  }
+}
+@keyframes signal-in-cyber-mark {
+  from {
+    opacity: 0;
+    transform: translateX(-0.5em);
   }
 }
 @keyframes signal-in-cyber-text {
@@ -1646,20 +2628,20 @@ html[data-intro="reveal"] .c-signal .cyber::after {
 @keyframes signal-in-cyber-solid {
   from,
   to {
-    opacity: 0.85;
+    opacity: 0.9;
   }
 }
-@keyframes signal-in-cyber-tick {
+@keyframes signal-in-cyber-ticks {
   from {
+    inset: -13px;
     opacity: 0;
-    transform: translate(var(--from), var(--from));
   }
 }
 @keyframes signal-in-cyber-lock {
   from {
     box-shadow:
-      inset 0 0 0 1px var(--signal),
-      0 0 20px 1px var(--signal-glow);
+      0 0 0 1.5px var(--neon),
+      0 0 26px 3px var(--neon-glow);
   }
 }
 
@@ -1712,42 +2694,65 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="utd"] .brand-mark {
   }
 }
 
-/* Amazon: the box is delivered (it drops, squashes and settles), the name comes up beside
-   it, and the smile is drawn underneath from left to right, arrowhead last. */
-html[data-intro="reveal"] .c-signal .brand[data-brand="amazon"] .brand-mark {
-  transform-origin: 50% 100%;
-  animation: signal-in-amazon-box 0.62s linear var(--at, 0ms) both;
+/* Amazon: an orange line runs along the foot of the name, from a to z. The letters come
+   up out of it one at a time, then the line draws in and sags into the smile, and the
+   arrowhead flicks onto its end. "Lab126" follows. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="amazon"] .wordmark-letters {
+  /* Open above, shut at the baseline: a letter below the line cannot be seen. */
+  clip-path: inset(-60% -4% 0 -4%);
 }
-html[data-intro="reveal"] .c-signal .brand[data-brand="amazon"] .brand-name {
-  animation: signal-in-rise 0.4s var(--ease) calc(var(--at, 0ms) + 0.16s) both;
+html[data-intro="reveal"] .c-signal .brand[data-brand="amazon"] .wordmark-letters path {
+  animation: signal-in-amazon-letter 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.25) calc(var(--at, 0ms) + 0.1s + var(--n) * 45ms)
+    both;
 }
-html[data-intro="reveal"] .c-signal .brand[data-brand="amazon"]::after {
-  animation: signal-in-amazon-smile 0.5s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--at, 0ms) + 0.42s) both;
+html[data-intro="reveal"] .c-signal .brand[data-brand="amazon"] .wordmark-smile {
+  transform-origin: 0 0;
+  animation:
+    signal-in-amazon-line 0.3s cubic-bezier(0.5, 0, 0.2, 1) var(--at, 0ms) both,
+    signal-in-amazon-sag 0.48s linear calc(var(--at, 0ms) + 0.6s) both;
 }
-@keyframes signal-in-amazon-box {
+html[data-intro="reveal"] .c-signal .brand[data-brand="amazon"] .wordmark-arrowhead {
+  animation: signal-in-amazon-head 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) calc(var(--at, 0ms) + 0.84s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="amazon"] .brand-tail {
+  animation: signal-in-rise 0.4s var(--ease) calc(var(--at, 0ms) + 0.42s) both;
+}
+@keyframes signal-in-amazon-letter {
+  from {
+    transform: translateY(74px);
+  }
+}
+@keyframes signal-in-amazon-line {
+  from {
+    clip-path: inset(-100% 100% -100% 0);
+  }
+  to {
+    clip-path: inset(-100% -2px);
+  }
+}
+/* The smile begins pressed flat and stretched to the width of the whole word (it is 57% of
+   that width and starts 11% in), which makes it the line. */
+@keyframes signal-in-amazon-sag {
   0% {
-    opacity: 0;
-    transform: translateY(-1.15em) rotate(-16deg);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    transform: translateX(-19.66%) scale(1.766, 0.2);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
   }
-  15% {
-    opacity: 1;
-  }
-  48% {
-    transform: none;
-    animation-timing-function: ease-out;
-  }
-  62% {
-    transform: scale(1.16, 0.8);
+  55% {
+    transform: translateX(0) scale(1, 1.16);
     animation-timing-function: ease-in-out;
   }
-  80% {
-    transform: translateY(-0.1em) scale(0.96, 1.05);
-    animation-timing-function: ease-in;
+  78% {
+    transform: translateX(0) scale(1, 0.94);
+    animation-timing-function: ease-in-out;
   }
   100% {
-    opacity: 1;
-    transform: none;
+    transform: translateX(0) scale(1, 1);
+  }
+}
+@keyframes signal-in-amazon-head {
+  from {
+    opacity: 0;
+    transform: translate(-22px, 10px);
   }
 }
 @keyframes signal-in-rise {
@@ -1756,23 +2761,15 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="amazon"]::after {
     transform: translateY(0.4em);
   }
 }
-@keyframes signal-in-amazon-smile {
-  from {
-    clip-path: inset(-2px 100% -2px -2px);
-  }
-  to {
-    clip-path: inset(-2px);
-  }
-}
 
-/* The three below build their chip out of spare layers (.brand-fx in Brand.tsx), which
+/* The two below build their chip out of spare layers (.brand-fx in Brand.tsx), which
    may leave the chip's box. So for the length of the intro the chip stops clipping, and
    whatever must stay inside it is clipped on its own. */
-html[data-intro="reveal"] .c-signal .brand:is([data-brand="anduril"], [data-brand="speck"], [data-brand="yc"]) {
-  overflow: visible;
+html[data-intro="reveal"] .c-signal .brand:is([data-brand="speck"], [data-brand="yc"]) {
+  contain: none;
   isolation: isolate;
 }
-html[data-intro="reveal"] .c-signal .brand:is([data-brand="anduril"], [data-brand="speck"], [data-brand="yc"]) .brand-fx {
+html[data-intro="reveal"] .c-signal .brand:is([data-brand="speck"], [data-brand="yc"]) .brand-fx {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -1790,162 +2787,348 @@ html[data-intro="reveal"] .c-signal .brand:is([data-brand="anduril"], [data-bran
   }
 }
 
-/* Anduril is named for a sword that was reforged from its shards. So: three shards of the
-   plate fly in and slam together, the seams glow where they are welded, the plate takes
-   the blow, and a glint runs down the finished blade, leaving the name behind it. */
+/* Anduril, in four beats over two seconds. A black tile pops up with the Wisp rising into
+   it. The Wisp's head turns, and as its window swings round a scan runs out of it: the
+   plate opens to the right behind the scan's bright edge, showing a moment of sensor feed,
+   and each letter of the name is found as it is uncovered (a wireframe, then solid, then
+   cooling). A track box locks onto the name, as one does on a contact in Anduril's
+   software: a readout flickers on its top edge, a bar along its foot fills as the contact
+   is confirmed, and it pulls back to the sensor, trailing two ghosts. Then a scan line
+   runs down the tile and redraws the shaking Wisp as Anduril's logo, wireframe first, and
+   the plate's edge flashes as it locks. The opening and the scan share one clock, so the
+   bright edge stays on the plate's end. */
 html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] {
-  background: none;
-  animation: signal-in-anduril-blow 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--at, 0ms) + 0.5s);
+  transform-origin: 0.71em 50%;
+  animation:
+    signal-in-anduril-pop 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.3) var(--at, 0ms) both,
+    signal-in-anduril-open 0.56s linear calc(var(--at, 0ms) + 0.4s) both,
+    signal-in-anduril-lock 0.45s ease-out calc(var(--at, 0ms) + 1.8s);
 }
-/* Once the shards have met, the layer under them becomes the whole plate. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"]::before {
+  animation: signal-anduril-feed 1.05s linear calc(var(--at, 0ms) + 0.4s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wisp-unit {
+  animation:
+    signal-in-wisp-rise 0.3s var(--ease) calc(var(--at, 0ms) + 0.06s) both,
+    signal-in-anduril-unit 0.3s linear calc(var(--at, 0ms) + 1.52s) both,
+    signal-in-anduril-shake 0.3s steps(1, end) calc(var(--at, 0ms) + 1.52s);
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wisp-window {
+  animation: signal-wisp-turn 0.8s linear calc(var(--at, 0ms) + 0.3s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wisp-window rect {
+  animation: signal-wisp-eye 0.9s linear calc(var(--at, 0ms) + 0.3s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"]::after {
+  animation: signal-in-anduril-scan 0.56s linear calc(var(--at, 0ms) + 0.4s) both;
+}
+/* Each letter is a bare outline as the edge uncovers it. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wordmark-letters path {
+  animation: signal-anduril-found 0.6s linear calc(var(--at, 0ms) + 0.5s + var(--n) * 40ms) both;
+}
+/* The track box and its two ghosts are the spare layers: four corners each, drawn as
+   eight short strokes. The layer's own two pseudo-elements are the readout and the bar. */
 html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx {
-  border-radius: 3px;
-  animation: signal-in-anduril-plate 1ms linear calc(var(--at, 0ms) + 0.5s) both;
-}
-html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx i {
   position: absolute;
   inset: 0;
-  background: var(--ink);
-  animation:
-    signal-in-anduril-shard 0.34s cubic-bezier(0.55, 0, 0.85, 0.45) calc(var(--at, 0ms) + var(--late, 0s)) both,
-    signal-in-gone 0.12s linear calc(var(--at, 0ms) + 0.58s) forwards;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
 }
-/* The cuts lean the same way, and each shard overlaps the next by a hair so no page
-   shows through the joins. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx i {
+  --tick: 0.26em;
+  --lag: 0ms;
+  position: absolute;
+  background:
+    linear-gradient(var(--volt), var(--volt)) left top / var(--tick) 1px,
+    linear-gradient(var(--volt), var(--volt)) left top / 1px var(--tick),
+    linear-gradient(var(--volt), var(--volt)) right top / var(--tick) 1px,
+    linear-gradient(var(--volt), var(--volt)) right top / 1px var(--tick),
+    linear-gradient(var(--volt), var(--volt)) left bottom / var(--tick) 1px,
+    linear-gradient(var(--volt), var(--volt)) left bottom / 1px var(--tick),
+    linear-gradient(var(--volt), var(--volt)) right bottom / var(--tick) 1px,
+    linear-gradient(var(--volt), var(--volt)) right bottom / 1px var(--tick);
+  background-repeat: no-repeat;
+  animation: signal-in-anduril-ghost 0.95s linear calc(var(--at, 0ms) + 0.92s + var(--lag)) both;
+}
 html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx i:nth-child(1) {
-  --dx: -1.15em;
-  --dy: -0.6em;
-  --turn: -20deg;
-  clip-path: polygon(0 0, 38.5% 0, 28.5% 100%, 0 100%);
-  transform-origin: 17% 50%;
+  animation-name: signal-in-anduril-track;
+  animation-delay: calc(var(--at, 0ms) + 0.92s);
 }
 html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx i:nth-child(2) {
-  --dx: 0.2em;
-  --dy: -1.1em;
-  --turn: 14deg;
-  --late: 0.07s;
-  clip-path: polygon(38% 0, 72.5% 0, 62.5% 100%, 28% 100%);
+  --lag: 45ms;
 }
 html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx i:nth-child(3) {
-  --dx: 1.2em;
-  --dy: 0.7em;
-  --turn: 18deg;
-  --late: 0.14s;
-  clip-path: polygon(72% 0, 100% 0, 100% 100%, 62% 100%);
-  transform-origin: 83% 50%;
+  --lag: 90ms;
 }
-/* The two seams, as slivers along the cuts. */
+/* A few dashes on the box's top edge, flickering like figures changing. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx::before {
+  content: "";
+  position: absolute;
+  top: 0.2em;
+  right: calc(0.52em + 3px);
+  width: 10px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--volt) 0 2px,
+    transparent 2px 3px,
+    var(--volt) 3px 4px,
+    transparent 4px 6px,
+    var(--volt) 6px 10px
+  );
+  animation: signal-in-anduril-readout 0.36s steps(1, end) calc(var(--at, 0ms) + 1.02s) both;
+}
+/* The bar runs along the box's foot, between its corners. */
 html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-fx::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(#fff, #ffb454);
-  clip-path: polygon(
-    calc(38% - 1.2px) 0,
-    calc(38% + 1.2px) 0,
-    calc(28% + 1.2px) 100%,
-    calc(28% - 1.2px) 100%,
-    calc(38% - 1.2px) 0,
-    calc(72% - 1.2px) 0,
-    calc(72% + 1.2px) 0,
-    calc(62% + 1.2px) 100%,
-    calc(62% - 1.2px) 100%,
-    calc(72% - 1.2px) 0
-  );
-  animation: signal-in-anduril-weld 0.5s ease-out calc(var(--at, 0ms) + 0.46s) both;
+  right: calc(0.52em + 2px);
+  bottom: 0.2em;
+  left: calc(1.64em + 2px);
+  height: 1px;
+  background: var(--volt);
+  transform-origin: 0 50%;
+  animation: signal-in-anduril-confirm 0.32s linear calc(var(--at, 0ms) + 1s) both;
 }
-/* The glint stays inside the plate now that the chip does not clip: it is a band of the
-   layer's background that slides from before the left edge to past the right one. */
-html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"]::after {
-  left: 0;
-  width: 100%;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--bg) 42%, transparent), transparent)
-    no-repeat -52% 0 / 34% 100%;
-  animation: signal-in-anduril-glint 0.5s linear calc(var(--at, 0ms) + 0.62s) both;
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wisp-logo {
+  animation: signal-in-anduril-logo 0.3s linear calc(var(--at, 0ms) + 1.52s) both;
 }
-html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-mark {
-  animation: signal-in-fade 0.18s linear calc(var(--at, 0ms) + 0.5s) both;
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wisp-logo path {
+  animation: signal-anduril-solidify 0.62s linear calc(var(--at, 0ms) + 1.52s) both;
 }
-/* Timed to the glint: this is when its middle crosses the name. */
-html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .brand-name {
-  animation: signal-in-anduril-name 0.25s linear calc(var(--at, 0ms) + 0.78s) both;
+html[data-intro="reveal"] .c-signal .brand[data-brand="anduril"] .wisp-line {
+  animation: signal-in-anduril-line 0.3s linear calc(var(--at, 0ms) + 1.52s) both;
 }
-@keyframes signal-in-anduril-shard {
-  0% {
+@keyframes signal-in-anduril-pop {
+  from {
     opacity: 0;
-    transform: translate(var(--dx), var(--dy)) rotate(var(--turn));
+    transform: scale(0.5);
   }
-  30% {
+}
+/* Shut, the plate is only the square that holds the Wisp (1.42em, the plate's height). */
+@keyframes signal-in-anduril-open {
+  0% {
+    clip-path: inset(0 calc(100% - 1.42em) 0 0 round 3px);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  85%,
+  100% {
+    clip-path: inset(0 0 0 0 round 3px);
+  }
+}
+@keyframes signal-in-anduril-scan {
+  0% {
+    right: calc(100% - 1.42em);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  8% {
+    opacity: 1;
+  }
+  85% {
+    right: 0;
     opacity: 1;
   }
   100% {
+    right: 0;
+    opacity: 0;
+  }
+}
+@keyframes signal-in-wisp-rise {
+  from {
+    transform: translateY(85%);
+  }
+}
+/* The box snaps onto the name from a little too large, blinks once, travels left to sit
+   round the tile, and goes when the logo is drawn. */
+@keyframes signal-in-anduril-track {
+  0% {
+    inset: 0.2em 0.26em 0.2em 1.38em;
+    opacity: 0;
+    transform: scale(1.3);
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  16% {
+    inset: 0.2em 0.26em 0.2em 1.38em;
+    opacity: 1;
+    transform: scale(1);
+  }
+  22% {
+    opacity: 0.25;
+  }
+  28% {
+    opacity: 1;
+  }
+  36% {
+    inset: 0.2em 0.26em 0.2em 1.38em;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  62% {
+    inset: 0.1em calc(100% - 1.32em) 0.1em 0.1em;
+    opacity: 1;
+  }
+  92% {
+    inset: 0.1em calc(100% - 1.32em) 0.1em 0.1em;
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    inset: 0.1em calc(100% - 1.32em) 0.1em 0.1em;
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+/* The scan line runs down the tile: logo above it, what is left of the Wisp below. */
+@keyframes signal-in-anduril-unit {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+@keyframes signal-in-anduril-logo {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes signal-in-anduril-line {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  6%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+/* A ghost is the box a moment behind it, seen only while the box travels. */
+@keyframes signal-in-anduril-ghost {
+  0%,
+  36% {
+    inset: 0.2em 0.26em 0.2em 1.38em;
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  40% {
+    opacity: 0.4;
+  }
+  62% {
+    inset: 0.1em calc(100% - 1.32em) 0.1em 0.1em;
+    opacity: 0.4;
+  }
+  70%,
+  100% {
+    inset: 0.1em calc(100% - 1.32em) 0.1em 0.1em;
+    opacity: 0;
+  }
+}
+@keyframes signal-in-anduril-readout {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  40%,
+  70% {
     opacity: 1;
     transform: none;
   }
-}
-@keyframes signal-in-anduril-plate {
-  from {
-    background-color: transparent;
+  25% {
+    opacity: 0.3;
+    transform: translateX(-2px);
   }
-  to {
-    background-color: var(--ink);
+  55% {
+    opacity: 0.5;
+    transform: translateX(-4px);
   }
-}
-@keyframes signal-in-anduril-weld {
-  0% {
-    opacity: 0;
-  }
-  16% {
+  85% {
     opacity: 1;
+    transform: translateX(-1px);
+  }
+}
+@keyframes signal-in-anduril-confirm {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  70%,
+  85% {
+    opacity: 1;
+    transform: scaleX(1);
   }
   100% {
     opacity: 0;
+    transform: scaleX(1);
   }
 }
-@keyframes signal-in-anduril-blow {
-  from {
-    transform: scale(1.09);
+/* The Wisp shakes from side to side as the line takes it. */
+@keyframes signal-in-anduril-shake {
+  0% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(1.2px);
+  }
+  40% {
+    transform: translateX(-1px);
+  }
+  60% {
+    transform: translateX(0.8px);
+  }
+  80% {
+    transform: translateX(-0.6px);
   }
 }
-@keyframes signal-in-anduril-glint {
+/* The plate's hairline, lit for a moment. */
+@keyframes signal-in-anduril-lock {
   from {
-    background-position: -52% 0;
-  }
-  to {
-    background-position: 152% 0;
-  }
-}
-@keyframes signal-in-anduril-name {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 -0.2em 0 0);
+    box-shadow: inset 0 0 0 1px var(--volt);
   }
 }
 
-/* Speck: loose specks spiral in from around the line and gather where the logo will be.
-   The navy floods out of that point, the logo lands, and the specks settle into the
-   chip's pattern. The plate is a layer here so the flood can clip it while the loose
-   specks stay free; the name is clipped by the same circle, measured from its own box. */
+/* Speck, in four beats over two seconds. Specks in the colours of a sales team's tools
+   spiral in from around the line, in two swarms turning opposite ways, and meet where the
+   logo will be. Two rings spread from that point, the navy floods out of it, and the logo
+   spins into place while the plate's own specks settle. The name arrives a letter at a
+   time, as loose dots that draw together into solid letters. Then Speck acts: a comet
+   runs along the foot of the plate, and a "done" badge pops on the corner and goes. The
+   plate is a layer here so the flood can clip it while the loose pieces stay free. */
 html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] {
   background: none;
   box-shadow: none;
 }
 html[data-intro="reveal"] .c-signal .brand[data-brand="speck"]::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 0.71em;
-  width: 2px;
-  height: 2px;
-  margin: -1px;
-  border-radius: 50%;
-  pointer-events: none;
   animation:
-    signal-in-speck-gather 0.52s cubic-bezier(0.45, 0, 0.8, 0.45) var(--at, 0ms) both,
+    signal-speck-gather 0.56s cubic-bezier(0.45, 0, 0.8, 0.45) var(--at, 0ms) both,
     signal-in-fade 0.14s linear var(--at, 0ms) both,
-    signal-in-gone 0.08s linear calc(var(--at, 0ms) + 0.5s) forwards;
+    signal-in-gone 0.08s linear calc(var(--at, 0ms) + 0.54s) forwards;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"]::after {
+  animation:
+    signal-speck-gather-back 0.5s cubic-bezier(0.45, 0, 0.8, 0.45) calc(var(--at, 0ms) + 0.06s) both,
+    signal-in-fade 0.14s linear calc(var(--at, 0ms) + 0.06s) both,
+    signal-in-gone 0.08s linear calc(var(--at, 0ms) + 0.54s) forwards;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-fx i {
+  animation: signal-speck-ring 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--at, 0ms) + 0.52s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-fx i:nth-child(2) {
+  animation-delay: calc(var(--at, 0ms) + 0.66s);
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-fx i:nth-child(3) {
+  animation: signal-speck-comet 0.42s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--at, 0ms) + 1.3s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .speck-fx svg {
+  animation: signal-speck-done 0.62s linear calc(var(--at, 0ms) + 1.62s) both;
 }
 html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .brand-fx {
   --cx: 0.71em;
@@ -1953,47 +3136,22 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .brand-fx {
   background: var(--plate);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
   animation:
-    signal-in-speck-flood 0.62s linear calc(var(--at, 0ms) + 0.46s) both,
-    signal-in-speck-drift 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--at, 0ms) + 0.46s) both;
+    signal-in-speck-flood 0.62s linear calc(var(--at, 0ms) + 0.5s) both,
+    signal-in-speck-drift 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--at, 0ms) + 0.5s) both;
 }
 html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .brand-fx i {
   display: none;
 }
-/* The name starts 1.57em into the chip, so the logo's middle is 0.86em to its left. */
-html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .brand-name {
-  --cx: -0.86em;
-  animation: signal-in-speck-flood 0.62s linear calc(var(--at, 0ms) + 0.46s) both;
-}
 html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .brand-mark {
-  animation: signal-in-speck-mark 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--at, 0ms) + 0.5s) both;
+  animation: signal-in-speck-mark 0.6s cubic-bezier(0.3, 1.25, 0.5, 1) calc(var(--at, 0ms) + 0.54s) both;
 }
-/* Eight specks as the shadows of one dot: each closes on the dot while the whole turns,
-   so they come in on spirals. */
-@keyframes signal-in-speck-gather {
-  from {
-    transform: rotate(-150deg);
-    box-shadow:
-      -2.1em -1em 0 0.6px var(--speck),
-      0.9em -1.6em 0 0.2px var(--speck),
-      3.3em -1.1em 0 0.8px var(--speck),
-      5em 0.3em 0 0.3px var(--speck),
-      3.4em 1.5em 0 0.6px var(--speck),
-      1em 1.7em 0 0.9px var(--speck),
-      -1.7em 1.1em 0 0.2px var(--speck),
-      -3em 0.1em 0 0.5px var(--speck);
-  }
-  to {
-    transform: none;
-    box-shadow:
-      0 0 0 0.6px var(--speck),
-      0 0 0 0.2px var(--speck),
-      0 0 0 0.8px var(--speck),
-      0 0 0 0.3px var(--speck),
-      0 0 0 0.6px var(--speck),
-      0 0 0 0.9px var(--speck),
-      0 0 0 0.2px var(--speck),
-      0 0 0 0.5px var(--speck);
-  }
+/* The dots draw together across the whole name while its letters come in one by one. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .wordmark-letters {
+  animation: signal-speck-condense 0.75s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--at, 0ms) + 0.74s) backwards;
+}
+/* A letter is moved in the font's units (a capital is 700 tall), not in pixels. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .wordmark-letters path {
+  animation: signal-in-speck-letter 0.4s var(--ease) calc(var(--at, 0ms) + 0.74s + var(--n) * 60ms) both;
 }
 @keyframes signal-in-speck-flood {
   0% {
@@ -2011,48 +3169,88 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="speck"] .brand-mark {
 @keyframes signal-in-speck-mark {
   from {
     opacity: 0;
-    transform: scale(0.2) rotate(-40deg);
+    transform: scale(0.2) rotate(-300deg);
   }
 }
+@keyframes signal-in-speck-letter {
+  from {
+    opacity: 0;
+    transform: translateX(-260px);
+  }
+}
+/* The clouds roll in from the right as the sky opens. */
 @keyframes signal-in-speck-drift {
   from {
     background-position:
-      22px -15px,
-      -18px 20px,
+      100% 100%,
       0 0;
   }
 }
 
-/* Y Combinator runs Hacker News, so this one gets upvoted. A grey arrow appears, is
-   pressed and turns orange, and shoots up; the orange bar grows up from the baseline
-   after it, and the logo and the name ride up into the bar. Each of those two is clipped
-   against its own slide, so neither shows below the bar on the way. */
+/* Y Combinator, in four beats over two seconds. It runs Hacker News, so first it is
+   upvoted: a grey arrow appears, is pressed, turns orange and shoots up. Where it was, an
+   orange square stamps in with a lambda on it, because the Y combinator is a function
+   written in lambdas. What that function does is reproduce itself, so the square does:
+   four more are stamped out along the line, each flashing as it lands and each with a
+   smaller lambda, and together they are the bar. The seams heal and the letters of
+   "Combinator" drop in. Then the lambda flips over, which makes it the Y, the tile gets
+   its white edge, the bar hops, and a "+1" floats off. The bar is a layer here (the first
+   spare one) so that it can be stamped out a square at a time. */
 html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] {
-  background: linear-gradient(#ff6600, #ff6600) no-repeat 50% 100% / 100% 100%;
-  animation: signal-in-yc-bar 0.36s cubic-bezier(0.3, 1.35, 0.5, 1) calc(var(--at, 0ms) + 0.34s) both;
+  background: none;
+  animation: signal-in-yc-hop 0.5s linear calc(var(--at, 0ms) + 1.66s);
 }
-html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx {
-  z-index: 1;
-}
-html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx i {
-  display: none;
-}
-html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx i:first-child {
-  position: absolute;
-  top: 50%;
-  left: 0.71em;
-  display: block;
-  width: 0.7em;
-  height: 0.6em;
-  margin: -0.32em 0 0 -0.35em;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .yc-fx i {
   animation: signal-in-yc-vote 0.8s linear var(--at, 0ms) both;
 }
-html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-mark {
-  animation: signal-in-yc-mark 0.44s cubic-bezier(0.3, 1.3, 0.5, 1) calc(var(--at, 0ms) + 0.38s) both;
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .yc-fx svg {
+  animation: signal-yc-plus 0.7s ease-out calc(var(--at, 0ms) + 1.7s) both;
 }
-html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-name {
-  animation: signal-in-yc-name 0.44s cubic-bezier(0.3, 1.3, 0.5, 1) calc(var(--at, 0ms) + 0.43s) both;
+/* The bar: the tile's square to begin with, then a square more at each step. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx i:nth-child(1) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 3px;
+  background: var(--orange);
+  transform-origin: 0.71em 50%;
+  animation:
+    signal-in-yc-stamp 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--at, 0ms) + 0.42s) both,
+    signal-in-yc-recur 0.44s steps(4, start) calc(var(--at, 0ms) + 0.74s) both;
+}
+/* Over the four new squares: their seams, and a lambda on each, smaller every time. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx i:nth-child(1)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 1.42em;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320' fill='none' stroke='%23fff' stroke-opacity='0.9' stroke-width='30' stroke-linecap='round'%3E%3Cpath d='M104 76l122 170M162 152l-66 94'/%3E%3C/svg%3E") 0.34em 0.31em / 0.8em 0.8em,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320' fill='none' stroke='%23fff' stroke-opacity='0.7' stroke-width='30' stroke-linecap='round'%3E%3Cpath d='M104 76l122 170M162 152l-66 94'/%3E%3C/svg%3E") 1.92em 0.4em / 0.62em 0.62em,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320' fill='none' stroke='%23fff' stroke-opacity='0.5' stroke-width='30' stroke-linecap='round'%3E%3Cpath d='M104 76l122 170M162 152l-66 94'/%3E%3C/svg%3E") 3.48em 0.47em / 0.48em 0.48em,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320' fill='none' stroke='%23fff' stroke-opacity='0.35' stroke-width='30' stroke-linecap='round'%3E%3Cpath d='M104 76l122 170M162 152l-66 94'/%3E%3C/svg%3E") 5.03em 0.53em / 0.36em 0.36em,
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.6) 0 1px, transparent 1px 25%);
+  background-repeat: no-repeat;
+  animation: signal-in-gone 0.26s linear calc(var(--at, 0ms) + 1.2s) forwards;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx i:nth-child(2) {
+  animation:
+    signal-yc-step 0.44s steps(4, end) calc(var(--at, 0ms) + 0.74s) both,
+    signal-yc-flash 0.11s linear calc(var(--at, 0ms) + 0.74s) 4;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .yc-tile {
+  animation:
+    signal-in-yc-stamp 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--at, 0ms) + 0.42s) both,
+    signal-in-yc-edge 0.2s linear calc(var(--at, 0ms) + 1.58s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .yc-lambda {
+  animation: signal-in-yc-lambda 0.36s linear calc(var(--at, 0ms) + 1.4s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .yc-y {
+  animation: signal-in-yc-y 0.36s linear calc(var(--at, 0ms) + 1.4s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .wordmark-letters path {
+  animation: signal-in-yc-letter 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--at, 0ms) + 1.02s + var(--n) * 36ms)
+    both;
 }
 @keyframes signal-in-yc-vote {
   0% {
@@ -2080,30 +3278,72 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-name {
     background: #ff6600;
   }
 }
-@keyframes signal-in-yc-bar {
-  from {
-    background-size: 100% 0;
+/* The hop of the hover, but landing back on the line. */
+@keyframes signal-in-yc-hop {
+  18% {
+    transform: translateY(1px);
+  }
+  50% {
+    transform: translateY(-3px);
   }
 }
-/* The logo sits 0.21em below the bar's top edge, hence the difference from the name. */
-@keyframes signal-in-yc-mark {
+@keyframes signal-in-yc-stamp {
   from {
-    transform: translateY(1.5em);
-    clip-path: inset(-2px -2px 1.29em -2px);
-  }
-  to {
-    transform: none;
-    clip-path: inset(-2px -2px -0.21em -2px);
+    opacity: 0;
+    transform: scale(0.3);
   }
 }
-@keyframes signal-in-yc-name {
+/* Shut, the bar is only the square that holds the tile (1.42em, the bar's height). */
+@keyframes signal-in-yc-recur {
   from {
-    transform: translateY(1.5em);
-    clip-path: inset(0 0 1.5em 0);
+    clip-path: inset(0 calc(100% - 1.42em) 0 0 round 3px);
   }
   to {
-    transform: none;
-    clip-path: inset(0 0 0 0);
+    clip-path: inset(0 0 0 0 round 3px);
+  }
+}
+@keyframes signal-in-yc-edge {
+  from {
+    box-shadow: 0 0 0 1px transparent;
+  }
+}
+/* The lambda is squeezed flat, and the Y opens out of the same line. */
+@keyframes signal-in-yc-lambda {
+  0% {
+    opacity: 1;
+    transform: scaleY(1);
+    animation-timing-function: ease-in;
+  }
+  45% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+  46%,
+  100% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+@keyframes signal-in-yc-y {
+  0%,
+  45% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  46% {
+    opacity: 1;
+    transform: scaleY(0);
+    animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+@keyframes signal-in-yc-letter {
+  from {
+    opacity: 0;
+    transform: translateY(-110px);
   }
 }
 
@@ -2272,8 +3512,35 @@ html:is([data-intro="writing"], [data-intro="reveal"]) .c-signal .intro-controls
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .c-signal .brand[data-brand="amazon"]:hover .wordmark-letters path,
+  .c-signal .brand[data-brand="amazon"]:hover .wordmark-smile,
+  .c-signal .brand[data-brand="yc"]:hover,
+  .c-signal .brand[data-brand="yc"]:hover .yc-fx i,
+  .c-signal .brand[data-brand="yc"]:hover .yc-fx svg,
+  .c-signal .brand[data-brand="yc"]:hover .yc-y,
+  .c-signal .brand[data-brand="yc"]:hover .yc-lambda,
+  .c-signal .brand[data-brand="yc"]:hover .brand-fx i:nth-child(2),
+  .c-signal .brand[data-brand="yc"]:hover .wordmark-letters path,
+  .c-signal .brand[data-brand="speck"]:hover::before,
+  .c-signal .brand[data-brand="speck"]:hover::after,
+  .c-signal .brand[data-brand="speck"]:hover .brand-mark,
+  .c-signal .brand[data-brand="speck"]:hover .speck-fx i,
+  .c-signal .brand[data-brand="speck"]:hover .speck-fx i:nth-child(3),
+  .c-signal .brand[data-brand="speck"]:hover .speck-fx svg,
+  .c-signal .brand[data-brand="speck"]:hover .wordmark-letters,
+  .c-signal .brand[data-brand="anduril"]:hover::before,
+  .c-signal .brand[data-brand="anduril"]:hover::after,
+  .c-signal .brand[data-brand="anduril"]:hover .wisp-logo,
+  .c-signal .brand[data-brand="anduril"]:hover .wisp-logo path,
+  .c-signal .brand[data-brand="anduril"]:hover .wisp-unit,
+  .c-signal .brand[data-brand="anduril"]:hover .wisp-line,
+  .c-signal .brand[data-brand="anduril"]:hover .wisp-window,
+  .c-signal .brand[data-brand="anduril"]:hover .wisp-window rect,
+  .c-signal .brand[data-brand="anduril"]:hover .wordmark-letters path,
   .c-signal .form,
 .c-signal .form-body,
+.c-signal .cyber-plate i:nth-child(1),
+.c-signal .cyber-plate i:nth-child(2),
 .c-signal .cyber-cursor {
     animation: none;
   }

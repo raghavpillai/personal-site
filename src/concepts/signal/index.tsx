@@ -27,6 +27,7 @@ export default function Signal({ variant = VARIANTS[0] }: { variant?: Variant })
           Skip to content
         </a>
         <div aria-hidden="true" className="aurora" />
+        <div aria-hidden="true" className="vista" />
         <SignalField mark={variant.field} />
         <main className="container" id="main">
           <Hero aside={variant.hero === "portrait" ? "portrait" : "badge"} photo={variant.photo} />

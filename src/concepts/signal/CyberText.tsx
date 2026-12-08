@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { INTRO_REVEAL, introAfter, introDone, introSpeed, readMs } from "./intro";
 
-// A phrase set like terminal output: monospace in a scan-lined chip with a blinking
-// block cursor. As it streams in with the story, and again on hover, it "decrypts":
-// every letter cycles through random glyphs and locks in, left to right.
+// A phrase set like terminal output: neon monospace on a plate of dark glass, after
+// Zealot's ">_" mark and before a blinking block cursor. As it streams in with the story,
+// and again on hover, it "decrypts": every letter cycles through random glyphs and locks
+// in, left to right. While that runs the chip carries data-decrypting, which the
+// stylesheet uses to set off everything else (the scan, the sheen, the corners, the glow).
 
 const GLYPHS = "01<>/\\[]{}#$%&*+=?!_-:;~^";
 const DURATION = 900;
@@ -77,11 +79,23 @@ export function CyberText({ children }: { children: string }) {
         if (event.pointerType === "mouse" && !running) decrypt();
       }}
     >
+      {/* The plate's three layers: its lit edge, the sheen and the scan. */}
+      <span aria-hidden="true" className="cyber-plate">
+        <i />
+        <i />
+        <i />
+      </span>
       <span className="sr-only">{children}</span>
+      {/* Zealot's logo, a prompt: drawn after the company's own mark. */}
+      <svg aria-hidden="true" className="cyber-mark" viewBox="60 64 140 126">
+        <path d="M63 68h37l46 59-46 59H63l45-59z" />
+        <path d="M139 160h57v26h-72z" />
+      </svg>
       <span aria-hidden="true" className="cyber-text">
         {shown}
       </span>
       <span aria-hidden="true" className="cyber-cursor" />
+      <span aria-hidden="true" className="cyber-ticks" />
     </span>
   );
 }
