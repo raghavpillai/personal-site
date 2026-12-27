@@ -59,7 +59,7 @@ await page.evaluate(() => {
           <span style="display:inline-block;width:${sign.width * 0.86}px;height:0;position:relative">${sign.svg}</span>
         </div>
         <div style="margin-top:78px;font-size:30px;line-height:1.4;color:#4a5160;max-width:760px">
-          Leading AI at <span style="font-family:'Geist Mono', monospace;font-weight:600;color:#0a8f4a;background:rgb(10 143 74 / .09);box-shadow:inset 0 0 0 1px rgb(10 143 74 / .28);border-radius:6px;padding:0 .35em">Zealot</span>. Previously co-founder &amp; CEO of Speck (YC W24, acquired 2026).
+          Leading AI at <span style="font-family:'Geist Mono', monospace;font-weight:600;color:#0a8f4a;background:rgb(10 143 74 / .09);box-shadow:inset 0 0 0 1px rgb(10 143 74 / .28);border-radius:6px;padding:0 .35em">Zealot</span>. Previously co-founder &amp; CEO of Speck.
         </div>
         <div style="margin-top:28px;font-size:22px;color:#9198a6;font-family:'Geist Mono', monospace">raghav.sh · San Francisco</div>
       </div>

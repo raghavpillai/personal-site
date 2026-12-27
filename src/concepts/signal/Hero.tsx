@@ -128,7 +128,7 @@ export function Hero({ aside = "badge", photo = "dither" }: { aside?: "badge" | 
             {"."}
           </Line>
           <Line clock={clock}>
-            {"On the side I make open-source tools like "}
+            {"On the side, I like working on my car, sim racing, tinkering with hardware, and making music. I also make open-source tools like "}
             {FEATURED.map((tool, index) => (
               <Fragment key={tool.name}>
                 {index > 0 && (index === FEATURED.length - 1 ? " and " : ", ")}
