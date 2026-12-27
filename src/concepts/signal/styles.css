@@ -278,7 +278,7 @@ html:not(.dark) .c-signal .theme-moon {
 /* The name is an SVG of the script (NameScript.tsx), sized in ems of this box. */
 .c-signal .hello-name {
   --write-delay: 0.75s;
-  --write: 1.67s;
+  --write: 1.34s;
   --dry: 0.45s;
   --wet: color-mix(in srgb, var(--accent) 80%, currentColor);
   display: inline-block;
