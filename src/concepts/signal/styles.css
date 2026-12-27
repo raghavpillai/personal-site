@@ -278,7 +278,7 @@ html:not(.dark) .c-signal .theme-moon {
 /* The name is an SVG of the script (NameScript.tsx), sized in ems of this box. */
 .c-signal .hello-name {
   --write-delay: 0.75s;
-  --write: 2.5s;
+  --write: 1.67s;
   --dry: 0.45s;
   --wet: color-mix(in srgb, var(--accent) 80%, currentColor);
   display: inline-block;
@@ -1300,6 +1300,249 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .brand-fx {
 @keyframes signal-yc-letter-hop {
   40% {
     transform: translateY(-26px);
+  }
+}
+/* ── On the side: two of the things I do get a chip too (Hobby.tsx). They are not links,
+   so the pointer stays an arrow, and like the companies nothing moves until it is on one. ── */
+
+/* My car: silver paint, and one of its headlights as the tile. On hover dusk falls over
+   the paint, the lamp strikes like a xenon bulb (a flash, a dip, then full) and throws
+   its beam down the chip. */
+.c-signal .brand:is([data-brand="car"], [data-brand="hardware"]) {
+  cursor: default;
+}
+.c-signal .brand[data-brand="car"] {
+  background: linear-gradient(180deg, #f7f8fa 0%, #dfe2e7 38%, #b7bcc6 55%, #cfd3da 72%, #eceef2 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(20 24 32 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+.c-signal .brand[data-brand="car"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: rgb(16 20 30 / 0.28);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.c-signal .brand[data-brand="car"] .brand-name {
+  position: relative;
+  color: #171a20;
+}
+.c-signal .brand[data-brand="car"] .brand-mark {
+  position: relative;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(20 24 32 / 0.45);
+  transition:
+    transform 0.3s var(--ease),
+    box-shadow 0.3s;
+}
+.c-signal .brand[data-brand="car"] .brand-mark img {
+  transition: filter 0.3s;
+}
+/* The beam is a cone from the lamp to the far edge, drawn under the name. */
+.c-signal .car-beam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(255 251 232) 0, rgb(255 249 225 / 0.8) 35%, rgb(255 249 225 / 0) 96%);
+  clip-path: polygon(1.05em 50%, 100% -30%, 100% 130%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.c-signal .brand[data-brand="car"]:hover::before {
+  opacity: 1;
+}
+.c-signal .brand[data-brand="car"]:hover .brand-mark {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 0 1px rgb(20 24 32 / 0.45),
+    0 0 0.5em 0.12em rgb(255 244 200 / 0.95);
+  animation: signal-car-glow 0.55s ease-out;
+}
+.c-signal .brand[data-brand="car"]:hover .brand-mark img {
+  filter: brightness(1.55) saturate(0.7);
+  animation: signal-car-strike 0.55s ease-out;
+}
+.c-signal .brand[data-brand="car"]:hover .car-beam {
+  opacity: 1;
+  animation: signal-car-beam 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.14s backwards;
+}
+@keyframes signal-car-strike {
+  0% {
+    filter: none;
+  }
+  14% {
+    filter: brightness(2.1) saturate(0.5);
+  }
+  30% {
+    filter: brightness(1.1);
+  }
+}
+@keyframes signal-car-glow {
+  0%,
+  30% {
+    box-shadow:
+      0 0 0 1px rgb(20 24 32 / 0.45),
+      0 0 0 0 rgb(255 244 200 / 0);
+  }
+  14% {
+    box-shadow:
+      0 0 0 1px rgb(20 24 32 / 0.45),
+      0 0 0.6em 0.2em rgb(255 250 225);
+  }
+}
+@keyframes signal-car-beam {
+  from {
+    clip-path: polygon(1.05em 50%, 1.2em 46%, 1.2em 54%);
+    opacity: 0;
+  }
+}
+
+/* Hardware: a purple board with gold on it. The traces and the vias are two drawings in
+   one set of units, 26 to the chip's height (so one unit is 1.42em / 26): the first is
+   pinned to the chip's left edge and is exactly 100 units wide, with traces that run on
+   past the right edge where the chip clips them; the second is pinned to the right edge.
+   On hover the board is powered: the chip's light goes green, and a pulse leaves it along
+   the gold trace again and again, the vias flashing as it passes over them. */
+.c-signal .brand[data-brand="hardware"] {
+  --gold: #e9bd55;
+  --hot: #fff3c4;
+  padding: 0 1.15em 0 0.26em;
+  background: linear-gradient(180deg, #4a2a86, #3a1f6c);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+.c-signal .brand[data-brand="hardware"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.c-signal .brand[data-brand="hardware"]:hover::before {
+  opacity: 1;
+}
+.c-signal .brand[data-brand="hardware"] .brand-name {
+  position: relative;
+  color: #fbf7ff;
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  letter-spacing: -0.01em;
+}
+.c-signal .hw-board,
+.c-signal .hw-vias {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.c-signal .hw-board {
+  left: 0;
+  width: calc(1.42em * 100 / 26);
+}
+.c-signal .hw-vias {
+  right: 0;
+  width: calc(1.42em * 40 / 26);
+}
+.c-signal .hw-board path,
+.c-signal .hw-vias path {
+  fill: none;
+}
+.c-signal .hw-trace {
+  stroke: #6b45b4;
+  stroke-width: 1.2;
+}
+.c-signal .hw-gold {
+  stroke: var(--gold);
+  stroke-width: 1;
+  opacity: 0.85;
+  transition:
+    opacity 0.3s,
+    filter 0.3s;
+}
+.c-signal .hw-vias circle {
+  fill: #32185c;
+  stroke: var(--gold);
+  stroke-width: 1;
+}
+/* The pulse is one short dash on the gold trace's own path, parked before its start. */
+.c-signal .hw-pulse {
+  stroke: var(--hot);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-dasharray: 6 600;
+  stroke-dashoffset: 8;
+  opacity: 0;
+  filter: drop-shadow(0 0 1.5px #ffe07a);
+}
+.c-signal .brand[data-brand="hardware"] .brand-mark {
+  position: relative;
+  overflow: visible;
+  border-radius: 0;
+  box-shadow: none;
+}
+.c-signal .brand[data-brand="hardware"] .brand-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.c-signal .hw-pin {
+  fill: var(--gold);
+}
+.c-signal .hw-die {
+  fill: #16161b;
+}
+.c-signal .hw-led {
+  fill: #6f7480;
+  transition: fill 0.2s;
+}
+.c-signal .brand[data-brand="hardware"]:hover .brand-mark {
+  transform: scale(1.08);
+}
+.c-signal .brand[data-brand="hardware"]:hover .hw-led {
+  fill: #6dff9c;
+  filter: drop-shadow(0 0 1.5px #6dff9c);
+}
+.c-signal .brand[data-brand="hardware"]:hover .hw-gold {
+  opacity: 1;
+  filter: drop-shadow(0 0 1.2px #ffd86b);
+}
+.c-signal .brand[data-brand="hardware"]:hover .hw-pulse {
+  opacity: 1;
+  animation: signal-hw-pulse 1.5s linear 0.15s infinite;
+}
+.c-signal .brand[data-brand="hardware"]:hover .hw-vias circle {
+  animation: signal-hw-via 1.5s linear 0.15s infinite;
+}
+.c-signal .brand[data-brand="hardware"]:hover .hw-vias circle:nth-of-type(2) {
+  animation-delay: 0.23s;
+}
+/* The trace is clipped about 108 units along, so the dash is gone by then. */
+@keyframes signal-hw-pulse {
+  0% {
+    stroke-dashoffset: 8;
+  }
+  50%,
+  100% {
+    stroke-dashoffset: -118;
+  }
+}
+@keyframes signal-hw-via {
+  0%,
+  30%,
+  56%,
+  100% {
+    stroke: var(--gold);
+    fill: #32185c;
+  }
+  38% {
+    stroke: var(--hot);
+    fill: #ffe07a;
   }
 }
 .c-signal .peek {
@@ -3324,6 +3567,194 @@ html[data-intro="reveal"] .c-signal .brand[data-brand="yc"] .wordmark-letters pa
   }
 }
 
+/* My car: the chip arrives at night. The paint slides in already dark, the lamp pops on
+   and strikes, and its beam runs down the chip and finds the name. Then day comes back. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="car"] {
+  animation: signal-in-plate 0.34s cubic-bezier(0.3, 0.7, 0.2, 1) var(--at, 0ms) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="car"]::before {
+  animation: signal-in-car-night 1.35s ease-in-out var(--at, 0ms) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="car"] .brand-mark {
+  animation:
+    signal-in-car-lamp 0.4s cubic-bezier(0.34, 1.5, 0.64, 1) calc(var(--at, 0ms) + 0.06s) both,
+    signal-in-car-glow 1.05s ease-out calc(var(--at, 0ms) + 0.3s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="car"] .brand-mark img {
+  animation: signal-in-car-lit 1.05s ease-out calc(var(--at, 0ms) + 0.3s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="car"] .car-beam {
+  animation: signal-in-car-throw 0.95s ease-out calc(var(--at, 0ms) + 0.42s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="car"] .brand-name {
+  animation: signal-in-name-wipe 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--at, 0ms) + 0.46s) both;
+}
+/* Shared by the two chips: the plate opens from the left, and so does the name. */
+@keyframes signal-in-plate {
+  from {
+    clip-path: inset(0 100% 0 0 round 6px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 6px);
+  }
+}
+@keyframes signal-in-name-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes signal-in-car-night {
+  0%,
+  66% {
+    background-color: rgb(16 20 30 / 0.56);
+    opacity: 1;
+  }
+}
+@keyframes signal-in-car-lamp {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes signal-in-car-lit {
+  0% {
+    filter: brightness(0.7);
+  }
+  9% {
+    filter: brightness(2.1) saturate(0.5);
+  }
+  19% {
+    filter: brightness(1.1);
+  }
+  36%,
+  70% {
+    filter: brightness(1.6) saturate(0.7);
+  }
+}
+@keyframes signal-in-car-glow {
+  0%,
+  19% {
+    box-shadow:
+      0 0 0 1px rgb(20 24 32 / 0.45),
+      0 0 0 0 rgb(255 244 200 / 0);
+  }
+  9%,
+  36%,
+  70% {
+    box-shadow:
+      0 0 0 1px rgb(20 24 32 / 0.45),
+      0 0 0.55em 0.14em rgb(255 246 208);
+  }
+}
+@keyframes signal-in-car-throw {
+  0% {
+    clip-path: polygon(1.05em 50%, 1.2em 46%, 1.2em 54%);
+    opacity: 0;
+  }
+  32%,
+  62% {
+    clip-path: polygon(1.05em 50%, 100% -30%, 100% 130%);
+    opacity: 1;
+  }
+  100% {
+    clip-path: polygon(1.05em 50%, 100% -30%, 100% 130%);
+    opacity: 0;
+  }
+}
+
+/* Hardware: the board is made, then switched on. The board slides in bare, the chip is
+   placed on it from above, the traces are drawn out from the chip with the name behind
+   them, and the vias are drilled. Then the light blinks green and one pulse goes down the
+   gold trace. A trace is drawn by sliding one long dash along it. */
+html[data-intro="reveal"] .c-signal .brand[data-brand="hardware"] {
+  animation: signal-in-plate 0.32s cubic-bezier(0.3, 0.7, 0.2, 1) var(--at, 0ms) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="hardware"] .brand-mark {
+  animation: signal-in-hw-place 0.42s cubic-bezier(0.3, 1.45, 0.5, 1) calc(var(--at, 0ms) + 0.1s) both;
+}
+html[data-intro="reveal"] .c-signal .hw-board :is(.hw-trace, .hw-gold) {
+  stroke-dasharray: 150;
+  animation: signal-in-hw-draw 0.5s cubic-bezier(0.3, 0.6, 0.3, 1) calc(var(--at, 0ms) + 0.32s) both;
+}
+html[data-intro="reveal"] .c-signal .brand[data-brand="hardware"] .brand-name {
+  animation: signal-in-name-wipe 0.44s cubic-bezier(0.3, 0.6, 0.3, 1) calc(var(--at, 0ms) + 0.36s) both;
+}
+html[data-intro="reveal"] .c-signal .hw-vias .hw-gold {
+  animation: signal-in-hw-fade 0.25s ease-out calc(var(--at, 0ms) + 0.66s) both;
+}
+html[data-intro="reveal"] .c-signal .hw-vias circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    signal-in-hw-drill 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--at, 0ms) + 0.72s) both,
+    signal-in-hw-flash 0.4s linear calc(var(--at, 0ms) + 1.44s) both;
+}
+html[data-intro="reveal"] .c-signal .hw-vias circle:nth-of-type(2) {
+  animation-delay: calc(var(--at, 0ms) + 0.82s), calc(var(--at, 0ms) + 1.5s);
+}
+html[data-intro="reveal"] .c-signal .hw-led {
+  animation: signal-in-hw-led 0.9s ease-out calc(var(--at, 0ms) + 0.98s) both;
+}
+html[data-intro="reveal"] .c-signal .hw-pulse {
+  animation: signal-in-hw-pulse 0.75s linear calc(var(--at, 0ms) + 1.05s) both;
+}
+@keyframes signal-in-hw-place {
+  from {
+    opacity: 0;
+    transform: translateY(-0.55em) scale(1.3);
+  }
+}
+@keyframes signal-in-hw-draw {
+  from {
+    stroke-dashoffset: 150;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes signal-in-hw-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes signal-in-hw-drill {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+@keyframes signal-in-hw-flash {
+  0%,
+  20% {
+    stroke: var(--gold);
+    fill: #32185c;
+  }
+  45% {
+    stroke: var(--hot);
+    fill: #ffe07a;
+  }
+}
+@keyframes signal-in-hw-led {
+  12%,
+  62% {
+    fill: #6dff9c;
+    filter: drop-shadow(0 0 1.5px #6dff9c);
+  }
+}
+@keyframes signal-in-hw-pulse {
+  from {
+    stroke-dashoffset: 8;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -118;
+    opacity: 1;
+  }
+}
+
 /* ── Fast-forward ──
    A pill at the foot of the window while the intro plays (IntroControl.tsx). It is not
    there before the intro starts or after it ends, so it is never in the tab order then. */
@@ -3513,6 +3944,12 @@ html:is([data-intro="writing"], [data-intro="reveal"]) .c-signal .intro-controls
   .c-signal .brand[data-brand="anduril"]:hover .wisp-window,
   .c-signal .brand[data-brand="anduril"]:hover .wisp-window rect,
   .c-signal .brand[data-brand="anduril"]:hover .wordmark-letters path,
+  .c-signal .brand[data-brand="car"]:hover .brand-mark,
+  .c-signal .brand[data-brand="car"]:hover .brand-mark img,
+  .c-signal .brand[data-brand="car"]:hover .car-beam,
+  .c-signal .brand[data-brand="hardware"]:hover .hw-pulse,
+  .c-signal .brand[data-brand="hardware"]:hover .hw-vias circle,
+  .c-signal .brand[data-brand="hardware"]:hover .hw-vias circle:nth-of-type(2),
   .c-signal .form,
 .c-signal .form-body,
 .c-signal .cyber-plate i:nth-child(1),

@@ -7,6 +7,7 @@ import { Badge } from "./Badge";
 import { BrandLink, SpeckMark, TextLink, YcMark } from "./Brand";
 import { CyberText } from "./CyberText";
 import type { FigureStyle } from "./Figure";
+import { CarChip, HardwareChip } from "./Hobby";
 import { MarkInk } from "./MarkInk";
 import { NameScript } from "./NameScript";
 import { Peek } from "./Peek";
@@ -128,7 +129,11 @@ export function Hero({ aside = "badge", photo = "dither" }: { aside?: "badge" | 
             {"."}
           </Line>
           <Line clock={clock}>
-            {"On the side, I like working on my car, sim racing, tinkering with hardware, and making music. I also make open-source tools like "}
+            {"On the side, I like working on "}
+            <CarChip>my car</CarChip>
+            {", sim racing, tinkering with "}
+            <HardwareChip>hardware</HardwareChip>
+            {", and making music. I also make open-source tools like "}
             {FEATURED.map((tool, index) => (
               <Fragment key={tool.name}>
                 {index > 0 && (index === FEATURED.length - 1 ? " and " : ", ")}
