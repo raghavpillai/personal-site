@@ -83,15 +83,15 @@ export function Hero({ aside = "badge", photo = "dither" }: { aside?: "badge" | 
           </Line>
           <Line clock={clock}>
             {"I got my start researching autonomous vehicles at "}
-            <BrandLink href="https://www.utdallas.edu" mark="utd">
+            <BrandLink href="https://syse.utdallas.edu/research/" mark="utd">
               UT Dallas
             </BrandLink>
             {", then interned at "}
-            <BrandLink href="https://www.amazon.com/astro" mark="amazon" tile={false}>
+            <BrandLink href="https://www.amazon.com/dp/B078NSDFSB" mark="amazon" tile={false}>
               <AmazonWordmark /> <span className="brand-tail">Lab126</span>
             </BrandLink>
             {" on Astro where I built the watchdog system and worked on HPC, and at "}
-            <BrandLink href="https://www.anduril.com" mark="anduril" tile={<Wisp />}>
+            <BrandLink href="https://www.anduril.com/wisp" mark="anduril" tile={<Wisp />}>
               <AndurilWordmark />
             </BrandLink>
             {" on WISP where I created and led health, observability & realtime video."}

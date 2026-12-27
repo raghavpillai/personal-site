@@ -71,7 +71,7 @@ export const JOBS: Job[] = [
   {
     company: "Anduril",
     mark: "anduril",
-    href: "https://www.anduril.com",
+    href: "https://www.anduril.com/wisp",
     role: "Software Engineer Intern",
     team: "Anduril Imaging",
     work: "health and observability service, real-time video streaming",
@@ -81,7 +81,7 @@ export const JOBS: Job[] = [
   {
     company: "Amazon Lab126",
     mark: "amazon",
-    href: "https://www.amazon.com/astro",
+    href: "https://www.amazon.com/dp/B078NSDFSB",
     role: "Software Engineer Intern",
     team: "Amazon Astro",
     work: "telemetry analysis framework, watchdog system",
@@ -91,7 +91,7 @@ export const JOBS: Job[] = [
   {
     company: "UT Dallas",
     mark: "utd",
-    href: "https://www.utdallas.edu",
+    href: "https://syse.utdallas.edu/research/",
     role: "Researcher",
     team: "Applied Systems Lab",
     work: "orchestration and simulation for autonomous vehicles",
