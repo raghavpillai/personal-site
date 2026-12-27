@@ -87,7 +87,7 @@ export function Hero({ aside = "badge", photo = "dither" }: { aside?: "badge" | 
               UT Dallas
             </BrandLink>
             {", then interned at "}
-            <BrandLink href="https://www.amazon.com/dp/B078NSDFSB" mark="amazon" tile={false}>
+            <BrandLink href="https://www.amazon.com/astro" mark="amazon" tile={false}>
               <AmazonWordmark /> <span className="brand-tail">Lab126</span>
             </BrandLink>
             {" on Astro where I built the watchdog system and worked on HPC, and at "}

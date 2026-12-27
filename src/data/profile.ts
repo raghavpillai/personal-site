@@ -81,7 +81,7 @@ export const JOBS: Job[] = [
   {
     company: "Amazon Lab126",
     mark: "amazon",
-    href: "https://www.amazon.com/dp/B078NSDFSB",
+    href: "https://www.amazon.com/astro",
     role: "Software Engineer Intern",
     team: "Amazon Astro",
     work: "telemetry analysis framework, watchdog system",
