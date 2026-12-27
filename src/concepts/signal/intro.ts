@@ -77,7 +77,12 @@ export function fastForward(on = speed === 1) {
 }
 
 const WORD_FADE_MS = 700; // a word's fade, plus a little air before "done"
-const SKIP_EVENTS = ["wheel", "touchmove", "keydown", "pointerdown"] as const;
+// A click (or a tap) or a key skips the rest of the intro. Scrolling does not: by then the
+// page below is already there, and reading on should not cut the story short. So it is
+// "click" and not "pointerdown" (a finger landing to scroll is a pointerdown), and the
+// keys that move the page are left alone, as are Tab and the modifiers.
+const SKIP_EVENTS = ["keydown", "click"] as const;
+const QUIET_KEYS = new Set(["Tab", "Shift", "Control", "Alt", "Meta", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
 export function introDone() {
   return document.documentElement.dataset.intro === "done";
@@ -108,7 +113,7 @@ export function runIntro(name: HTMLElement | null) {
   const after = (ms: number, run: () => void) => timers.push(introAfter(ms, run));
   let cancelled = false;
 
-  // Scrolling, a key or a click during the stream shows the rest at once.
+  // A click or a key during the stream shows the rest at once.
   const finish = () => {
     for (const cancel of timers) cancel();
     for (const type of SKIP_EVENTS) window.removeEventListener(type, skip);
@@ -125,7 +130,7 @@ export function runIntro(name: HTMLElement | null) {
   // The fast-forward button is not a skip, and neither is tabbing to it.
   const skip = (event: Event) => {
     if (event.target instanceof Element && event.target.closest("[data-intro-control]")) return;
-    if (event instanceof KeyboardEvent && event.key === "Tab") return;
+    if (event instanceof KeyboardEvent && QUIET_KEYS.has(event.key)) return;
     finish();
   };
 
